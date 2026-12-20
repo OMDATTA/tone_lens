@@ -1,0 +1,10 @@
+cache/
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+.vercel/
+.env*
+training/
+tests/
+docs/
+*.ipynb
