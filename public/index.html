@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ToneLens • Sentiment & sarcasm</title>
+<link rel="stylesheet" href="style.css">
+<header><div class="wrap top"><strong><svg width="35" height="35" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="18" fill="#e85032"/><path d="M7 18h4l3-8 5 16 4-12 2 4h4" stroke="white" fill="none" stroke-width="2.5" stroke-linejoin="round"/></svg>ToneLens</strong>
+<nav><button class="active">Analyzer</button><button>Batch review</button><button>Model report</button><button>Case study</button></nav>
+<span id="status">Loading models…</span></div></header>
+<main class="wrap">
+<section>
+<div class="intro"><small>01 / TEXT ANALYSIS</small><h1>Read between the <em>lines.</em></h1>
+<p>Compare sentiment, emotion and sarcasm signals in English posts and reviews.</p></div>
+<div class="grid">
+<article><div class="row"><h2>Message</h2><span id="count"></span></div>
+<label>Sentiment model <select id="domain"><option value="sentiment">Social posts</option><option value="food">Food reviews</option><option value="film">Movie reviews</option></select></label><textarea maxlength="1200" id="input" aria-label="English message" placeholder="Type or paste a message…"></textarea>
+<div class="row"><button id="clear">Clear</button><button class="primary" id="run" disabled>Analyze text</button></div>
+<hr><small>TRY AN EXAMPLE</small><div id="examples"></div>
+</article>
+<article class="output" aria-live="polite" id="result">Loading trained weights…</article>
+</div>
+<article id="insight" hidden></article><article id="evidence" hidden></article>
+</section>
+<section hidden><div class="intro"><small>02 / BATCH REVIEW</small><h1>Scan a <em>collection.</em></h1><p>Paste one message per line or load a CSV with a text column. Up to 1,000 rows of 1,200 characters each.</p></div>
+<article><label>Sentiment model <select id="batchDomain"><option value="sentiment">Social posts</option><option value="food">Food reviews</option><option value="film">Movie reviews</option></select></label><input type="file" id="file" accept=".csv"><textarea id="batch" aria-label="Batch messages" placeholder="Paste one message per line"></textarea>
+<div class="row"><button id="scan" class="primary" disabled>Analyze batch</button><button id="download" disabled>Export CSV</button></div>
+<p id="summary" role="status"></p><div id="rows"></div></article></section>
+<section hidden><div class="intro"><small>03 / MODEL REPORT</small><h1>Behind the <em>scores.</em></h1><p>Held-out performance on English social posts after normalization and deduplication.</p></div><div id="metrics" class="grid"></div>
+<article id="compare"></article><article><h2>How to interpret the scores</h2><p>The two original classifiers use TF-IDF and logistic regression. Validation selects between words alone and words with bigrams and character trigrams. Sarcasm uses class balancing and a threshold selected for sarcastic-class F0.5 to favor precision. Scores are uncalibrated. The 55% sentiment review rule is a user-interface heuristic.</p><p>These models cannot see the conversation, speaker or intent. Expect false alarms, particularly on short messages, dialects and unfamiliar domains. Emotion and sarcasm models use social text and may transfer poorly to movie or food reviews. The datasets have different labels and do not measure joint accuracy. Use flags to prioritize review. Avoid individual or employment decisions.</p><a href="report.json" download>Download metrics and data fingerprints</a></article>
+</section>
+<section hidden><div class="intro"><small>04 / CASE STUDY</small><h1>A day in <em>discussion.</em></h1><p>English posts about the 2022 UK prime minister transition. The chart shows model predictions, not polling data.</p></div>
+<article id="uk"></article></section><footer>Built by <a href="https://github.com/OMDATTA">Kunal Datta</a> &nbsp; / &nbsp; Python + scikit-learn <span>Text stays in this browser</span></footer>
+</main><script type="module" src="app.mjs"></script></html>
