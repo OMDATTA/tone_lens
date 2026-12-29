@@ -17,7 +17,12 @@ Open the [analyzer](https://tonelens-rkpq.vercel.app/#analyzer) and select **ama
 
 The positive score falls by 76.8 percentage points. The sarcasm score rises. The two models learned different associations, so ToneLens displays their predictions separately and leaves the interpretation to the reviewer.
 
-[![ToneLens showing the meeting example and the words influencing each prediction](docs/preview.png)](https://tonelens-rkpq.vercel.app/)
+<a href="https://tonelens-rkpq.vercel.app/">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/night.png">
+    <img src="docs/preview.png" alt="ToneLens showing the meeting example and the words influencing each prediction">
+  </picture>
+</a>
 
 ## What the experiments showed
 
@@ -36,6 +41,7 @@ Both specialists performed better. For food reviews, the split also kept product
 
 ## Using the site
 
+The sun, monitor and moon controls in the header select Day, System and Night. ToneLens follows your device by default and remembers manual changes in this browser. Turn on reduced motion in your operating system to skip transitions.
 - **[Pair test](https://tonelens-rkpq.vercel.app/#pair-test)** scores two messages in one API call. Try adding “never” to a support review. Switch classifiers to see which labels moved, then download the score changes with the model version. Both messages go to Vercel when you click Compare pair.
 - **[Batch review](https://tonelens-rkpq.vercel.app/#batch-review)** accepts a [CSV with a text column](sample.csv) or pasted messages. Search, filter flagged rows and record a separate human sentiment label. Export before changing the inputs or closing the tab.
 - **[Case study](https://tonelens-rkpq.vercel.app/#case-study)** compares hourly counts and sentiment shares for 93,665 English posts about the 2022 UK leadership transition. The sample describes posting activity and cannot establish public opinion.

@@ -22,7 +22,7 @@ export function initReport(models, report, domains) {
       .join('')}</select></div>
     <div id="scorecard" aria-live="polite"></div>
     <div class="row"><h3>Confusion matrix</h3><label><input type="checkbox" id="normalize"> Show percentages by row</label></div>
-    <p>Read across each true label to see how the model classified it. Darker cells account for more of the row.</p>
+    <p>Read across each true label to see how the model classified it. A stronger blue indicates a larger share of the row.</p>
     <div class="scroll" id="matrix"></div>
     <div class="row"><h3>Results by label</h3><button id="classCSV">Export class metrics</button></div>
     <div class="scroll" id="classes"></div>
@@ -58,7 +58,7 @@ export function initReport(models, report, domains) {
             `<tr><th scope="row">${names[i]}</th>${row
               .map((n, j) => {
                 const share = n / total(row);
-                return `<td title="${names[i]} → ${names[j]} · ${fmt(n)} (${pct(share)})" style="background:rgba(36,80,187,${0.035 + 0.9 * share});color:${share > 0.64 ? 'white' : '#0c1a31'}">${normalized ? pct(share) : fmt(n)}</td>`;
+                return `<td title="${names[i]} → ${names[j]} · ${fmt(n)} (${pct(share)})" style="--share:${share * 100}%;--cell-text:${share > 0.53 ? 'white' : '#071630'}">${normalized ? pct(share) : fmt(n)}</td>`;
               })
               .join('')}</tr>`,
         )

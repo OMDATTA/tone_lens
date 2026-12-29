@@ -9,6 +9,7 @@
       content="Analyze English posts and reviews, inspect word contributions and compare six local text classifiers. Explore evaluation data and reproducible experiments."
     />
     <link rel="icon" href="mark.svg" />
+    <script src="appearance.js"></script>
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
@@ -37,9 +38,41 @@
           ><button data-page="case-study">Case study</button
           ><button data-page="pair-test">Pair test</button>
         </nav>
-        <a class="repo" href="https://github.com/OMDATTA/tone_lens"
-          >GitHub <svg><use href="#out" /></svg
-        ></a>
+        <div class="tools">
+          <fieldset id="appearance">
+            <legend>Appearance</legend>
+            <label title="Day mode"
+              ><input type="radio" name="theme" value="day" aria-label="Day mode" /><svg
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <circle cx="12" cy="12" r="4" />
+                <path
+                  d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"
+                /></svg
+            ></label>
+            <label title="Use system theme"
+              ><input
+                type="radio"
+                name="theme"
+                value="system"
+                aria-label="Use system theme"
+                checked /><svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="2" y="4" width="20" height="14" rx="2" />
+                <path d="M8 21h8m-4-3v3" /></svg
+            ></label>
+            <label title="Night mode"
+              ><input type="radio" name="theme" value="night" aria-label="Night mode" /><svg
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <path d="M21 14A9.4 9.4 0 0 1 10 3a9.3 9.3 0 1 0 11 11Z" /></svg
+            ></label>
+          </fieldset>
+          <a class="repo" aria-label="GitHub" href="https://github.com/OMDATTA/tone_lens"
+            >GitHub <svg><use href="#out" /></svg
+          ></a>
+        </div>
       </div>
     </header>
     <main id="main" class="wrap">

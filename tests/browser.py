@@ -13,9 +13,28 @@ with sync_playwright() as p:
     assert 'Possible sarcasm' in page.inner_text('#result')
     Path('docs').mkdir(exist_ok=True)
     if os.getenv("UPDATE_PREVIEW"):
+        page.emulate_media(reduced_motion='reduce')
         page.evaluate('document.fonts.ready')
         block = page.locator('#evidence').bounding_box()
         page.screenshot(path='docs/preview.png',clip={'x':0,'y':0,'width':1400,'height':int(block['y']+block['height'])})
+    page.emulate_media(color_scheme='dark',reduced_motion='reduce')
+    def theme(name):
+        page.wait_for_selector(f'html[data-theme="{name}"]')
+    theme('night')
+    page.get_by_role('radio',name='Day mode').check()
+    theme('day')
+    page.reload()
+    page.wait_for_selector('#run:enabled')
+    theme('day')
+    page.get_by_role('radio', name='Night mode').check()
+    page.emulate_media(color_scheme='light',reduced_motion='reduce')
+    theme('night')
+    assert page.evaluate("getComputedStyle(document.querySelector('#analyzer')).animationName")=='none'
+    assert page.evaluate("getComputedStyle(document.documentElement).colorScheme")=='dark'
+    page.get_by_role('radio',name='Use system theme').check()
+    theme('day')
+    page.emulate_media(color_scheme='dark',reduced_motion='no-preference')
+    theme('night')
     original=page.input_value('#input')
     page.locator('.term[data-term="amazing"]').first.click()
     assert '93.5% → 16.7%' in page.inner_text('.experiment')
