@@ -54,15 +54,18 @@ button.onclick = async () => {
 };
 
 // No message content is included in this configuration check.
-const availability = document.querySelector('#availability');
-try {
-  const response = await fetch('/api/compare', { signal: AbortSignal.timeout(6000) });
-  const configured = response.ok && (await response.json()).configured === true;
-  if (!configured) throw Error('offline');
-  availability.textContent = 'Optional remote inference';
-  button.disabled = false;
-} catch {
-  button.hidden = true;
-  availability.innerHTML =
-    'Local mode · <a href="https://github.com/OMDATTA/tone_lens/blob/main/ToneLens_Transformers.ipynb">View the training notebook</a>';
+async function checkAvailability() {
+  const availability = document.querySelector('#availability');
+  try {
+    const response = await fetch('/api/compare', { signal: AbortSignal.timeout(6000) });
+    const configured = response.ok && (await response.json()).configured === true;
+    if (!configured) throw Error('offline');
+    availability.textContent = 'Optional remote inference';
+    button.disabled = false;
+  } catch {
+    button.hidden = true;
+    availability.innerHTML =
+      'Local mode · <a href="https://github.com/OMDATTA/tone_lens/blob/main/ToneLens_Transformers.ipynb">View the training notebook</a>';
+  }
 }
+void checkAvailability();
