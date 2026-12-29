@@ -1,4 +1,7 @@
 # ToneLens
+
+[Open the analyzer](https://tonelens-rkpq.vercel.app/) · [Batch review](https://tonelens-rkpq.vercel.app/#batch-review) · [Evaluation and methods](https://tonelens-rkpq.vercel.app/#model-report) · [Case study](https://tonelens-rkpq.vercel.app/#case-study)
+
 **Six local NLP models with optional BERTweet and RoBERTa comparison**
 
 A positive sentence can still be a complaint. ToneLens shows a sentiment distribution alongside a separate sarcasm flag. A reviewer can inspect the words behind each score or export a batch for closer reading.
@@ -7,7 +10,7 @@ A positive sentence can still be a complaint. ToneLens shows a sentiment distrib
 
 ## What changed
 
-Select Social posts, Food reviews or Movie reviews in Analyzer. Compare all three predictions and two emotion taxonomies side by side. Try the Film example to see a word-rating baseline alongside the model. Batch review exports both emotion labels plus the selected sentiment and sarcasm scores. Case study aggregates 93,665 unique English posts into 665 observed UTC hours, with a day selector. The final two classifiers below use different label vocabularies. Never add their scores together.
+Select Social posts, Food reviews or Movie reviews in Analyzer. Read the signed contribution plots to see which terms pushed each score up or down. Compare all three predictions and two emotion taxonomies side by side. Try the Film example to see a word-rating baseline alongside the model. Batch review lets you filter messages for human review while keeping every row in the export. The CSV includes both emotion labels plus the selected sentiment and sarcasm scores. Case study aggregates 93,665 unique English posts into 665 observed UTC hours, with a day selector. The final two classifiers below use different label vocabularies. Never add their scores together.
 
 | Task | Training | Test | Specialist macro F1 | Social model on same test |
 |---|---:|---:|---:|---:|

@@ -42,7 +42,7 @@ with sync_playwright() as p:
     page.fill('#input','@USER')
     page.click('#run')
     assert 'No recognized' in page.inner_text('#result')
-    for width in [390,320]:
+    for width in [1440,1024,900,768,390,320]:
         page.set_viewport_size({'width':width,'height':820})
         for title in ['Analyzer','Model report','Case study','Batch review']:
             page.get_by_role('button',name=title,exact=True).click()
@@ -52,6 +52,12 @@ with sync_playwright() as p:
     page.select_option('#batchDomain','film')
     page.click('#scan')
     assert '2 analyzed' in page.inner_text('#summary')
+    assert page.locator('#rows tr').count()==3
+    page.check('#flagged')
+    assert 'No flag' not in page.inner_text('#rows')
+    page.uncheck('#flagged')
+    assert page.locator('#rows tr').count()==3
+    assert page.url.endswith('#batch-review')
     with page.expect_download() as dl:
         page.click('#download')
     assert "'=1+1" in dl.value.path().read_text()
