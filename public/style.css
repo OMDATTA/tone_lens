@@ -143,3 +143,16 @@ th{font-weight:600;background:#f1f5fc}tr>:first-child{text-align:left}
 }
 @media(min-width:1051px){#analyzer .intro p{max-width:59%}}
 @media(max-width:680px){#examples button{min-height:34px}.paper button{min-height:32px}.flag{white-space:nowrap}}
+
+/* Desktop panels reach both window edges. Keep their text aligned with the masthead. */
+@media (min-width: 901px) {
+  .wrap { width: 100%; --inset: 32px; }
+  .top, .intro, footer.wrap { padding-inline: var(--inset); }
+  #wave { right: var(--inset); }
+  article { border-inline: 0; border-radius: 0; }
+  .grid { gap: 0; }
+  .grid > article + article { border-left: 1px solid var(--line); }
+}
+@media (min-width: 901px) and (max-width: 1050px) {
+  .wrap { --inset: 24px; }
+}

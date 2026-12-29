@@ -42,11 +42,16 @@ with sync_playwright() as p:
     page.fill('#input','@USER')
     page.click('#run')
     assert 'No recognized' in page.inner_text('#result')
-    for width in [1440,1024,900,768,390,320]:
+    for width in [2560,1920,1440,1024,901,900,768,390,320]:
         page.set_viewport_size({'width':width,'height':820})
         for title in ['Analyzer','Model report','Case study','Batch review']:
             page.get_by_role('button',name=title,exact=True).click()
             assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),title
+            if width > 900:
+                bounds = page.locator('main section:not([hidden]) article:visible').evaluate_all(
+                    'els => els.map(el => el.getBoundingClientRect()).map(r => [r.left,r.right])')
+                assert min(left for left,right in bounds)==0, (width,title)
+                assert max(right for left,right in bounds)==width, (width,title)
     page.set_input_files('#file',{'name':'input.csv','mimeType':'text/csv','buffer':b'text,id\n"great, thanks",1\n"=1+1",2\n'})
     page.wait_for_function("document.querySelector('#batch').value.length>0")
     page.select_option('#batchDomain','film')
