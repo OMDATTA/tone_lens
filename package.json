@@ -3,6 +3,14 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node tests/parity.mjs && node tests/csv.mjs && node tests/experiment.mjs && node tests/proxy.mjs && node tests/metrics.mjs"
+    "test": "node tests/parity.mjs && node tests/csv.mjs && node tests/experiment.mjs && node tests/proxy.mjs && node tests/metrics.mjs && node tests/api.mjs",
+    "build": "node server/build.mjs",
+    "dev": "npm run build && node server/dev.mjs",
+    "start": "node server/dev.mjs"
+  },
+  "dependencies": {
+    "esbuild": "^0.28.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   }
 }

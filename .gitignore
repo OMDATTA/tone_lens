@@ -9,3 +9,6 @@ __pycache__/
 ToneLens_service/
 ToneLens_service.zip
 *.safetensors
+node_modules/
+dist/
+services/transformers/models/

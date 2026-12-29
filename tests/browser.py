@@ -76,7 +76,7 @@ with sync_playwright() as p:
     assert 'No recognized' in page.inner_text('#result')
     for width in [2560,1920,1440,1024,901,900,768,390,320]:
         page.set_viewport_size({'width':width,'height':820})
-        for title in ['Analyzer','Model report','Case study','Batch review']:
+        for title in ['Analyzer','Model report','Case study','Pair test','Batch review']:
             page.get_by_role('button',name=title,exact=True).click()
             assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),title
             if width > 900:
@@ -84,6 +84,17 @@ with sync_playwright() as p:
                     'els => els.map(el => el.getBoundingClientRect()).map(r => [r.left,r.right])')
                 assert min(left for left,right in bounds)==0, (width,title)
                 assert max(right for left,right in bounds)==width, (width,title)
+    page.click('[data-page=pair-test]')
+    page.get_by_text('Compare pair',exact=True).click()
+    page.wait_for_selector('.shift')
+    page.select_option('[aria-label="Inspect model"]','mood')
+    assert page.locator('.shift').count()==14
+    with page.expect_download() as pair:
+        page.get_by_text('Export all scores').click()
+    assert len(pair.value.path().read_text().splitlines())==31
+    page.get_by_label('Message B',exact=True).fill('Revised text')
+    assert not page.is_visible('.shift')
+    page.click('[data-page=batch-review]')
     page.click('#sample')
     assert '5 analyzed' in page.inner_text('#summary')
     page.fill('#search','meeting')

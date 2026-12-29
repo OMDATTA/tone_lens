@@ -1,0 +1,202 @@
+import React, { useLayoutEffect, useState } from 'react';
+import { createRoot } from 'react-dom/client';
+import { createPortal, flushSync } from 'react-dom';
+import { initialize } from '../public/app.mjs';
+import '../public/compare.mjs';
+import { analyze, infer, tokens } from '../public/engine.mjs';
+import { wireExperiment } from '../public/experiment.mjs';
+import PairTest from './PairTest.jsx';
+
+const pct = (x) => (100 * x).toFixed(1) + '%';
+const el = (id) => document.getElementById(id);
+const tasks = {
+  sentiment: 'Social',
+  food: 'Food',
+  film: 'Film',
+  emotion: 'Emotion · 6',
+  mood: 'Mood · 13',
+};
+
+function Breakdown({ models, text, domain, domains }) {
+  const [selected, select] = useState(domain);
+  const predictions = Object.entries(tasks).map(([key, title]) => ({
+    key,
+    title,
+    ...infer(models[key], text),
+  }));
+  const active = predictions.find((p) => p.key === selected);
+  const words = tokens(text).filter((w) => Object.hasOwn(domains.lexicon, w));
+  const avg = words.reduce((v, w) => v + domains.lexicon[w], 0) / words.length;
+  return (
+    <>
+      <div className="row">
+        <h2>Model comparison</h2>
+        <a href="#pair-test">Compare two messages →</a>
+      </div>
+      <div className="cards">
+        {predictions.map((p) => (
+          <div key={p.key}>
+            <button className="pick" aria-pressed={p.key === selected} onClick={() => select(p.key)}>
+              <small>{p.title}</small>
+              <b>{p.known ? p.label : '—'}</b>
+              <span>{p.known ? pct(p.scores[p.idx]) + ' score' : 'No match'}</span>
+            </button>
+          </div>
+        ))}
+      </div>
+      <div className="distribution" aria-live="polite">
+        {active.known
+          ? models[selected].names.map((name, i) => (
+              <div key={name}>
+                <span>{name}</span>
+                <i>
+                  <i style={{ width: pct(active.scores[i]) }} />
+                </i>
+                <b>{pct(active.scores[i])}</b>
+              </div>
+            ))
+          : 'No recognized terms for this model.'}
+      </div>
+      <p>
+        Select a model to inspect all its labels. Scores use different scales across models. The 13-label
+        mood model is experimental and often misses the correct mood.
+      </p>
+      {domain === 'film' && (
+        <p>
+          Movie word average ·{' '}
+          {words.length
+            ? avg.toFixed(2) + ' / 4 across ' + words.length + ' matched tokens'
+            : 'No matches'}
+          . This simple baseline ignores word order and negation.
+        </p>
+      )}
+    </>
+  );
+}
+
+function Evidence({ models, text, domain, s, a }) {
+  useLayoutEffect(() => {
+    const panel = el('evidence');
+    panel.hidden = el('insight').hidden = false;
+    wireExperiment(models, text, domain, s, a);
+    return () => panel.querySelector('.experiment')?.remove();
+  }, [models, text, domain, s, a]);
+  return (
+    <>
+      <div className="row">
+        <h2>Word contributions</h2>
+        <div className="key">
+          <span>Against</span>
+          <span>For</span>
+        </div>
+      </div>
+      <p>
+        Select a term to test the message without it. Each chart has its own scale. Values are
+        contributions to the raw class score.
+      </p>
+      <div className="plots">
+        {[
+          [s.label + ' sentiment', s],
+          ['Sarcasm', a],
+        ].map(([title, p]) => {
+          if (!p.known) return null;
+          const max = Math.max(0.01, ...p.cues.map((c) => Math.abs(c.value)));
+          return (
+            <div key={title}>
+              <h3>{title}</h3>
+              {!p.cues.length && 'No whole words or phrases matched.'}
+              {p.cues.map((c) => (
+                <button
+                  key={c.term}
+                  className="term"
+                  data-term={c.term}
+                  title={'Test without “' + c.term + '”'}
+                >
+                  <span>{c.term}</span>
+                  <span className="rail">
+                    <i
+                      className={c.value < 0 ? 'against' : ''}
+                      style={{ width: (49 * Math.abs(c.value)) / max + '%' }}
+                    />
+                  </span>
+                  <b>
+                    {c.value >= 0 ? '+' : ''}
+                    {c.value.toFixed(2)}
+                  </b>
+                </button>
+              ))}
+            </div>
+          );
+        })}
+      </div>
+    </>
+  );
+}
+
+function Prediction(props) {
+  const { models, text, domain } = props;
+  const { sentiment: s, sarcasm: a, reason } = analyze(models, text, domain);
+  if (!s.known && !a.known) return 'No recognized vocabulary. Try a longer English message.';
+  const names = models[domain].names;
+  const cutoff = models.sarcasm.threshold;
+  return (
+    <>
+      <div className="row outcome">
+        <div className="big">{s.label}</div>
+        <span className={'flag ' + (reason === 'No flag' ? 'ok' : '')}>
+          {reason === 'No flag' ? 'No review flag' : reason}
+        </span>
+      </div>
+      {!!s.known && (
+        <>
+          <div className="stack" aria-hidden="true">
+            {[2, 1, 0].map((i) => (
+              <i key={i} className={names[i].toLowerCase()} style={{ flex: s.scores[i] + ' 1 0' }} />
+            ))}
+          </div>
+          <div className="legend">
+            {[2, 1, 0].map((i) => (
+              <span key={i}>
+                <i className={names[i].toLowerCase()} />
+                {names[i]} <b>{pct(s.scores[i])}</b>
+              </span>
+            ))}
+          </div>
+        </>
+      )}
+      <hr />
+      <div className="row">
+        <h3>Sarcasm score</h3>
+        <b className="num">{a.known ? pct(a.scores[1]) : 'Unavailable'}</b>
+      </div>
+      {!!a.known && (
+        <>
+          <div className="gauge">
+            <i style={{ width: pct(a.scores[1]) }} />
+            <b style={{ left: pct(cutoff) }} />
+          </div>
+          <div className="row scale">
+            <span>0%</span>
+            <span>Review threshold · {Math.round(cutoff * 100)}%</span>
+            <span>100%</span>
+          </div>
+        </>
+      )}
+      <p className="reading">
+        {!a.known
+          ? 'Too few recognized terms to check for sarcasm.'
+          : a.idx
+            ? 'Check the context before relying on this label. In testing, only 1 in 5 flagged posts was sarcastic.'
+            : 'Below the review threshold. Context may still change the meaning.'}{' '}
+        <a href="#model-report">See limitations</a>
+      </p>
+      {createPortal(<Evidence {...props} s={s} a={a} />, el('evidence'))}
+      {createPortal(<Breakdown {...props} />, el('insight'))}
+    </>
+  );
+}
+const root = createRoot(el('result'));
+createRoot(el('pair-test')).render(<PairTest />);
+initialize((data) =>
+  flushSync(() => root.render(data ? <Prediction {...data} /> : 'Analyze a message to see its scores.')),
+);

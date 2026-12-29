@@ -5,7 +5,7 @@ Run commands from the repository root. The [application](../public) uses browser
 ## Development checks
 
 1. Run `npm test` to verify that the exported model scores match Python, recompute per-class F1 from the confusion matrices, check hourly totals and exercise the CSV parser, term removal and proxy.
-2. Serve the site with `python -m http.server 8095 --directory public`.
+2. Install dependencies with `npm ci` and run `npm run dev`. This builds React with esbuild and serves the site and [API](API.md) on port 8095. Restart after editing.
 3. Run the Playwright tests below in another terminal. The transformer response is simulated. Set `UPDATE_PREVIEW=1` when refreshing the README image.
 
 ## Exports and data handling
@@ -16,12 +16,12 @@ The export keeps the original prediction and appends `human_sentiment`. Filterin
 
 ## Deploy on Vercel
 
-Import this repository in Vercel. Select Other, keep the repository root, use the public output directory and leave the build command empty. The local models work immediately. The transformer comparison needs the separate service below.
+Import this repository in Vercel. Select Other, keep the repository root, let vercel.json run `npm run build` and serve `dist`. Clear conflicting dashboard overrides. After deployment check /api/health and run Pair test. The local models work immediately. The transformer comparison needs the separate service below.
 
 ## Optional transformer comparison
 
 1. Accept the [BERTweet access agreement](https://huggingface.co/vinai/bertweet-base) and give a fresh Colab GPU runtime access to a read-only HF_TOKEN secret. Run [ToneLens_Transformers.ipynb](../ToneLens_Transformers.ipynb). It fine-tunes RoBERTa on iSarcasmEval and BERTweet on TweetEval, validates the sarcasm threshold and reports test metrics. No transformer performance is claimed until training finishes.
-2. Extract the generated service ZIP. Upload its contents to a private Hugging Face Docker Space with the Dockerfile and models folder at the root. Keep checkpoints, private data and tokens out of the web repository.
+2. Extract the generated service ZIP. The [Docker service source](../services/transformers) can also be used with the exported models directory. Upload its contents to a private Hugging Face Docker Space with the Dockerfile and models folder at the root. Keep checkpoints, private data and tokens out of the web repository.
 3. In Vercel set TONELENS_API to the direct HTTPS Space origin ending in .hf.space, without /predict. Add HF_TOKEN as a separate server-side secret with read access only to the private Space. Redeploy. Protect the deployment and configure request limits before exposing a public inference route. The Space is private but the proxy can be called by site visitors.
 4. Select Social posts and try a non-sensitive example. Run BERTweet + RoBERTa sends just that message through the Vercel function to the Space. Only the first 128 tokens are processed. The comparison leaves local predictions intact. Browser explanations and model reports apply to the local classifiers. If the service is asleep, wake it and retry. A static file server alone does not run the function.
 5. Run `node tests/proxy.mjs` to test the Vercel handler against a simulated upstream. Verify the live integration after configuring the Space.

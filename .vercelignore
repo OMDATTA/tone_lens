@@ -12,3 +12,4 @@ docs/
 ToneLens_service/
 ToneLens_service.zip
 *.safetensors
+services/

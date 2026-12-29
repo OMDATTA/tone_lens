@@ -34,7 +34,8 @@
           <button data-page="analyzer" class="active">Analyzer</button
           ><button data-page="batch-review">Batch review</button
           ><button data-page="model-report">Model report</button
-          ><button data-page="case-study">Case study</button>
+          ><button data-page="case-study">Case study</button
+          ><button data-page="pair-test">Pair test</button>
         </nav>
         <a class="repo" href="https://github.com/OMDATTA/tone_lens"
           >GitHub <svg><use href="#out" /></svg
@@ -91,7 +92,7 @@
               </h2>
               <span id="status" role="status">Loading models…</span>
             </div>
-            <div id="result" aria-live="polite">Loading local classifiers…</div>
+            <div id="result" aria-live="polite"></div>
           </article>
         </div>
         <article id="evidence" hidden></article>
@@ -113,6 +114,7 @@
           <span id="availability">Checking availability…</span>
         </article>
       </section>
+      <section hidden id="pair-test"></section>
       <section hidden id="batch-review">
         <div class="intro">
           <div class="eyebrow">Batch review</div>
@@ -232,7 +234,6 @@
         >Methods and sources <svg><use href="#arrow" /></svg
       ></a>
     </footer>
-    <script type="module" src="app.mjs"></script>
-    <script type="module" src="compare.mjs"></script>
+    <script type="module" src="site.js"></script>
   </body>
 </html>

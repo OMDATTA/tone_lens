@@ -36,6 +36,7 @@ Both specialists performed better. For food reviews, the split also kept product
 
 ## Using the site
 
+- **[Pair test](https://tonelens-rkpq.vercel.app/#pair-test)** scores two messages in one API call. Try adding “never” to a support review. Switch classifiers to see which labels moved, then download the score changes with the model version. Both messages go to Vercel when you click Compare pair.
 - **[Batch review](https://tonelens-rkpq.vercel.app/#batch-review)** accepts a [CSV with a text column](sample.csv) or pasted messages. Search, filter flagged rows and record a separate human sentiment label. Export before changing the inputs or closing the tab.
 - **[Case study](https://tonelens-rkpq.vercel.app/#case-study)** compares hourly counts and sentiment shares for 93,665 English posts about the 2022 UK leadership transition. The sample describes posting activity and cannot establish public opinion.
 
@@ -44,12 +45,15 @@ Both specialists performed better. For food reviews, the split also kept product
 ```sh
 git clone https://github.com/OMDATTA/tone_lens.git
 cd tone_lens
-python -m http.server 8095 --directory public
+npm ci
+npm run dev
 ```
 
-Open [localhost:8095](http://localhost:8095). The six trained models ship with the site. No training step, npm install or API key is required for local analysis. Run `npm test` with Node.js 22 to check model parity, metrics, CSV handling, term removal and the API proxy.
+Open [localhost:8095](http://localhost:8095). The six trained models ship with the site. Use Node.js 22 or newer. No training step or API key is required for the six models. Run `npm test` with Node.js 22 to check model parity, metrics, CSV handling, term removal and the API proxy.
 
 ## Implementation
+
+[React](src) renders predictions, class distributions and paired experiments. The [Node.js API](docs/API.md) and browser use the same inference code. The API loads the model file once per warm function instance and identifies each release by its file hash.
 
 Python and scikit-learn fit TF-IDF vectorizers and logistic regression models. A [JavaScript inference engine](public/engine.mjs) loads their vocabulary, IDF values, coefficients and intercepts. [Parity tests](tests/parity.mjs) compare its scores with saved Python outputs.
 
