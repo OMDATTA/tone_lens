@@ -1,76 +1,238 @@
 <!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ToneLens | Sentiment analysis and sarcasm detection</title>
-<meta name="description" content="Analyze English posts and reviews, inspect word contributions and compare six local text classifiers. Explore evaluation data and reproducible experiments.">
-<link rel="icon" href="mark.svg">
-<link rel="stylesheet" href="style.css">
-</head>
-<body>
-<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-<symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
-<symbol id="out" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
-<symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></symbol>
-<symbol id="doc" viewBox="0 0 24 24"><path d="M5 3h10l4 4v14H5zM14 3v5h5M9 12h6m-6 4h6"/></symbol>
-<symbol id="bars" viewBox="0 0 24 24"><path d="M4 19V9m5 10V4m5 15v-6m5 6V7" stroke-width="2.8"/></symbol>
-</svg>
-<a class="skip" href="#main">Skip to workspace</a>
-<header><div class="wrap top">
-<a class="brand" href="#analyzer"><img width="34" height="34" src="mark.svg" alt="">ToneLens</a>
-<nav aria-label="Workspace"><button data-page="analyzer" class="active">Analyzer</button><button data-page="batch-review">Batch review</button><button data-page="model-report">Model report</button><button data-page="case-study">Case study</button></nav>
-<a class="repo" href="https://github.com/OMDATTA/tone_lens">GitHub <svg><use href="#out"/></svg></a></div></header>
-<main id="main" class="wrap">
-<section id="analyzer">
-<div class="intro">
-<div class="eyebrow">English text analysis</div>
-<h1>Sentiment &amp; sarcasm</h1>
-<p>Analyze a message, compare models and see which words shaped the result.</p>
-<svg id="wave" viewBox="0 0 480 180" aria-hidden="true"></svg>
-</div>
-<div class="grid desk">
-<article class="editor">
-<div class="row"><h2><svg><use href="#doc"/></svg>Input text</h2>
-<select id="domain" aria-label="Sentiment model"><option value="sentiment">Social posts</option><option value="food">Food reviews</option><option value="film">Movie reviews</option></select></div>
-<div class="paper"><textarea maxlength="1200" id="input" aria-label="English message" placeholder="Enter an English post or review…"></textarea>
-<div class="row"><button id="clear">Clear</button><span id="count"></span></div></div>
-<div class="examples"><b>Examples</b><div id="examples"></div></div>
-<div class="row action"><span class="privacy"><svg><use href="#lock"/></svg>Processed in your browser</span>
-<button class="primary" id="run" disabled>Analyze text <svg><use href="#arrow"/></svg></button></div>
-</article>
-<article class="output"><div class="row"><h2><svg><use href="#bars"/></svg>Analysis</h2><span id="status" role="status">Loading models…</span></div>
-<div id="result" aria-live="polite">Loading local classifiers…</div></article>
-</div>
-<article id="evidence" hidden></article>
-<article id="insight" hidden></article>
-<article class="remote"><div><h2>Transformer comparison</h2>
-<p>Send this message to the optional Vercel and Hugging Face service. BERTweet and RoBERTa read the first 128 tokens. Avoid confidential text.</p></div>
-<button id="remote">Run BERTweet + RoBERTa</button>
-<p role="status" id="comparison"></p></article>
-</section>
-<section hidden id="batch-review">
-<div class="intro"><div class="eyebrow">Batch review</div><h1>Review a collection</h1><p>Analyze up to 1,000 English messages locally. Each row can contain up to 1,200 characters.</p></div>
-<article><div class="row"><h2>Messages</h2><select id="batchDomain" aria-label="Batch sentiment model"><option value="sentiment">Social posts</option><option value="food">Food reviews</option><option value="film">Movie reviews</option></select></div>
-<label class="upload">Import a CSV with a <code>text</code> column (3 MB maximum)<input type="file" id="file" accept=".csv"></label>
-<textarea id="batch" aria-label="Batch messages" placeholder="Or paste one message per line"></textarea>
-<div class="row"><button id="scan" class="primary" disabled>Analyze batch <svg><use href="#arrow"/></svg></button><button id="download" disabled>Export all rows</button></div>
-<p id="summary" role="status"></p><label hidden id="filter"><input type="checkbox" id="flagged"> Show only messages needing review</label>
-<div id="rows"></div></article></section>
-<section hidden id="model-report">
-<div class="intro"><div class="eyebrow">Model report</div><h1>Evaluation &amp; methods</h1><p>Test performance for the six browser classifiers. The optional transformers are evaluated separately.</p></div>
-<div id="metrics" class="grid"></div>
-<article id="compare"></article>
-<article class="methods"><h2>Reading the results</h2>
-<p>The social sentiment and sarcasm classifiers use TF-IDF and logistic regression. Validation compares individual words with a richer set of words, phrases and character trigrams. Normalized duplicates are removed before training.</p>
-<p>The sarcasm cutoff was selected by validation F0.5 to favor precision. An earlier test run influenced this choice, so the results are exploratory. The app also flags sentiment scores below 55% for review. Scores are uncalibrated.</p>
-<p>Conversation history and speaker intent are unavailable. Social models can misread product reviews, dialects and humor. The datasets do not measure joint accuracy. Avoid using predictions to make decisions about individuals.</p>
-<h3>Reproduce the experiments</h3>
-<div class="links"><a href="https://github.com/OMDATTA/tone_lens/blob/main/ToneLens_Expanded.ipynb">Training notebook</a><a href="https://github.com/OMDATTA/tone_lens/blob/main/ToneLens_Transformers.ipynb">Transformer notebook</a><a href="report.json" download>Metrics &amp; source hashes</a><a href="domains.json" download>Domain results</a></div>
-<h3>Sources</h3><div class="links"><a href="https://aclanthology.org/2020.findings-emnlp.148/">TweetEval (2020)</a><a href="https://aclanthology.org/2022.semeval-1.111/">iSarcasmEval (2022)</a><a href="https://github.com/OMDATTA/tone_lens#source-audit">Dataset inventory</a></div></article>
-</section>
-<section hidden id="case-study"><div class="intro"><div class="eyebrow">Case study &nbsp; / &nbsp; September–October 2022</div><h1>UK leadership transition</h1><p>Hourly sentiment predictions for English posts about the change in prime minister.</p></div>
-<article id="uk"></article></section>
-</main>
-<footer class="wrap"><span>ToneLens &nbsp; / &nbsp; <a href="https://github.com/OMDATTA">Kunal Datta</a></span><a href="#model-report">Methods and sources <svg><use href="#arrow"/></svg></a></footer>
-<script type="module" src="app.mjs"></script><script type="module" src="compare.mjs"></script></body></html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>ToneLens | Sentiment analysis and sarcasm detection</title>
+    <meta
+      name="description"
+      content="Analyze English posts and reviews, inspect word contributions and compare six local text classifiers. Explore evaluation data and reproducible experiments."
+    />
+    <link rel="icon" href="mark.svg" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7" /></symbol>
+      <symbol id="out" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13" /></symbol>
+      <symbol id="lock" viewBox="0 0 24 24">
+        <rect x="5" y="10" width="14" height="11" rx="2" />
+        <path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3" />
+      </symbol>
+      <symbol id="doc" viewBox="0 0 24 24"><path d="M5 3h10l4 4v14H5zM14 3v5h5M9 12h6m-6 4h6" /></symbol>
+      <symbol id="bars" viewBox="0 0 24 24">
+        <path d="M4 19V9m5 10V4m5 15v-6m5 6V7" stroke-width="2.8" />
+      </symbol>
+    </svg>
+    <a class="skip" href="#main">Skip to workspace</a>
+    <header>
+      <div class="wrap top">
+        <a class="brand" href="#analyzer"
+          ><img width="34" height="34" src="mark.svg" alt="" />ToneLens</a
+        >
+        <nav aria-label="Workspace">
+          <button data-page="analyzer" class="active">Analyzer</button
+          ><button data-page="batch-review">Batch review</button
+          ><button data-page="model-report">Model report</button
+          ><button data-page="case-study">Case study</button>
+        </nav>
+        <a class="repo" href="https://github.com/OMDATTA/tone_lens"
+          >GitHub <svg><use href="#out" /></svg
+        ></a>
+      </div>
+    </header>
+    <main id="main" class="wrap">
+      <section id="analyzer">
+        <div class="intro">
+          <div class="eyebrow">Applied NLP &nbsp; / &nbsp; English</div>
+          <h1>Sentiment &amp; sarcasm</h1>
+          <p>Inspect a prediction, test a change in wording and compare models across domains.</p>
+          <svg id="wave" preserveAspectRatio="none" viewBox="0 0 480 180" aria-hidden="true"></svg>
+        </div>
+        <div class="grid desk">
+          <article class="editor">
+            <div class="row">
+              <h2>
+                <svg><use href="#doc" /></svg>Message
+              </h2>
+              <select id="domain" aria-label="Sentiment model">
+                <option value="sentiment">Social posts</option>
+                <option value="food">Food reviews</option>
+                <option value="film">Movie reviews</option>
+              </select>
+            </div>
+            <div class="printText" id="printed"></div>
+            <div class="paper">
+              <textarea
+                maxlength="1200"
+                id="input"
+                aria-label="English message"
+                placeholder="Enter an English post or review…"
+              ></textarea>
+              <div class="row"><button id="clear">Clear</button><span id="count"></span></div>
+            </div>
+            <div class="examples">
+              <b>Examples</b>
+              <div id="examples"></div>
+            </div>
+            <div class="row action">
+              <span class="privacy"
+                ><svg><use href="#lock" /></svg>Processed in your browser</span
+              >
+              <button class="primary" id="run" disabled>
+                Analyze text <svg><use href="#arrow" /></svg>
+              </button>
+            </div>
+          </article>
+          <article class="output">
+            <div class="row">
+              <h2>
+                <svg><use href="#bars" /></svg>Prediction
+              </h2>
+              <span id="status" role="status">Loading models…</span>
+            </div>
+            <div id="result" aria-live="polite">Loading local classifiers…</div>
+          </article>
+        </div>
+        <article id="evidence" hidden></article>
+        <article id="insight" hidden></article>
+        <div class="row export" id="exportBar" hidden>
+          <span>Report includes the original text and local predictions.</span
+          ><button id="print">Print / save PDF</button><button id="save">Export JSON</button>
+        </div>
+        <article class="remote">
+          <div>
+            <h2>Transformer comparison</h2>
+            <p>
+              This optional comparison sends your message to Vercel and Hugging Face. BERTweet and
+              RoBERTa read the first 128 tokens. Avoid confidential text.
+            </p>
+          </div>
+          <button id="remote" disabled>Run BERTweet + RoBERTa</button>
+          <p role="status" id="comparison"></p>
+          <span id="availability">Checking availability…</span>
+        </article>
+      </section>
+      <section hidden id="batch-review">
+        <div class="intro">
+          <div class="eyebrow">Batch review</div>
+          <h1>Review a collection</h1>
+          <p>
+            Analyze up to 1,000 English messages locally. Each row can contain up to 1,200 characters.
+          </p>
+        </div>
+        <article>
+          <div class="row">
+            <h2>Messages</h2>
+            <select id="batchDomain" aria-label="Batch sentiment model">
+              <option value="sentiment">Social posts</option>
+              <option value="food">Food reviews</option>
+              <option value="film">Movie reviews</option>
+            </select>
+          </div>
+          <div class="filebar">
+            <label class="upload"
+              >Import a CSV with a <code>text</code> column (3 MB maximum)<input
+                type="file"
+                id="file"
+                accept=".csv" /></label
+            ><button id="sample">Try five examples</button>
+          </div>
+          <textarea
+            id="batch"
+            aria-label="Batch messages"
+            placeholder="Or paste one message per line"
+          ></textarea>
+          <div class="row">
+            <button id="scan" class="primary" disabled>
+              Analyze batch <svg><use href="#arrow" /></svg></button
+            ><button id="download" disabled>Export all rows</button>
+          </div>
+          <p id="summary" role="status"></p>
+          <div id="stats" hidden></div>
+          <div hidden id="filter" class="row">
+            <label><input type="checkbox" id="flagged" /> Flagged only</label
+            ><label><input type="checkbox" id="pending" /> Unreviewed only</label
+            ><input
+              id="search"
+              type="search"
+              placeholder="Search messages"
+              aria-label="Search messages"
+            /><span id="progress"></span>
+          </div>
+          <p id="reviewHint" hidden>
+            Record your assessment next to each prediction. Export before editing the input or leaving
+            the page. Decisions are kept in this tab only.
+          </p>
+          <div id="rows"></div>
+        </article>
+      </section>
+      <section hidden id="model-report">
+        <div class="intro">
+          <div class="eyebrow">Model report</div>
+          <h1>Evaluation &amp; methods</h1>
+          <p>
+            Test performance for the six browser classifiers. Choose a model to inspect its errors and
+            class-level performance.
+          </p>
+        </div>
+        <div id="metrics"></div>
+        <article id="compare"></article>
+        <article id="paired"></article>
+        <article class="methods">
+          <h2>Reading the results</h2>
+          <p>
+            The social sentiment and sarcasm classifiers use TF-IDF and logistic regression. Validation
+            compares individual words with a richer set of words, phrases and character trigrams.
+            Normalized duplicates are removed before training.
+          </p>
+          <p>
+            The sarcasm cutoff was selected by validation F0.5 to favor precision. An earlier test run
+            influenced this choice, so the results are exploratory. The app also flags sentiment scores
+            below 55% for review. Scores are uncalibrated.
+          </p>
+          <p>
+            Conversation history and speaker intent are unavailable. Social models can misread product
+            reviews, dialects and humor. The datasets do not measure joint accuracy. Avoid using
+            predictions to make decisions about individuals.
+          </p>
+          <h3>Reproduce the experiments</h3>
+          <div class="links">
+            <a href="https://github.com/OMDATTA/tone_lens/blob/main/ToneLens_Expanded.ipynb"
+              >Training notebook</a
+            ><a href="https://github.com/OMDATTA/tone_lens/blob/main/ToneLens_Transformers.ipynb"
+              >Transformer notebook</a
+            ><a href="report.json" download>Metrics &amp; source hashes</a
+            ><a href="domains.json" download>Domain results</a>
+          </div>
+          <h3>Sources</h3>
+          <div class="links">
+            <a href="https://aclanthology.org/2020.findings-emnlp.148/">TweetEval (2020)</a
+            ><a href="https://aclanthology.org/2022.semeval-1.111/">iSarcasmEval (2022)</a
+            ><a href="https://github.com/OMDATTA/tone_lens/blob/main/docs/RESEARCH.md#data-sources"
+              >Dataset inventory</a
+            >
+          </div>
+        </article>
+      </section>
+      <section hidden id="case-study">
+        <div class="intro">
+          <div class="eyebrow">Case study &nbsp; / &nbsp; September–October 2022</div>
+          <h1>UK leadership transition</h1>
+          <p>Hourly sentiment predictions for English posts about the change in prime minister.</p>
+        </div>
+        <article id="uk"></article>
+      </section>
+    </main>
+    <footer class="wrap">
+      <span>ToneLens &nbsp; / &nbsp; <a href="https://github.com/OMDATTA">Kunal Datta</a></span
+      ><a href="https://www.linkedin.com/in/kunal-datta-19bb91313/"
+        >LinkedIn <svg><use href="#out" /></svg></a
+      ><a href="#model-report"
+        >Methods and sources <svg><use href="#arrow" /></svg
+      ></a>
+    </footer>
+    <script type="module" src="app.mjs"></script>
+    <script type="module" src="compare.mjs"></script>
+  </body>
+</html>

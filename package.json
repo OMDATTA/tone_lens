@@ -1,1 +1,8 @@
-{"private":true,"type":"module"}
+{
+  "name": "tone-lens",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node tests/parity.mjs && node tests/csv.mjs && node tests/experiment.mjs && node tests/proxy.mjs && node tests/metrics.mjs"
+  }
+}

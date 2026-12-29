@@ -1,18 +1,35 @@
 """Run with a local web server on port 8095 and Playwright installed."""
 from playwright.sync_api import sync_playwright
-import os
+import os, json, csv
 from pathlib import Path
 with sync_playwright() as p:
     browser=p.chromium.launch(executable_path=os.getenv('CHROME_PATH'),args=['--no-sandbox'])
-    page=browser.new_page(viewport={'width':1400,'height':1030})
+    page=browser.new_page(viewport={'width':1400,'height':1140})
     errors=[]
     page.on('pageerror',lambda e:errors.append(str(e)))
+    page.route('**/api/compare',lambda route:route.fulfill(json={'configured':True}))
     page.goto('http://localhost:8095')
-    page.wait_for_selector('#run:enabled',timeout=8000)
+    page.wait_for_selector('#run:enabled',timeout=30000)
     assert 'Possible sarcasm' in page.inner_text('#result')
     Path('docs').mkdir(exist_ok=True)
     if os.getenv("UPDATE_PREVIEW"):
-        page.screenshot(path='docs/preview.png',full_page=True)
+        page.evaluate('document.fonts.ready')
+        block = page.locator('#evidence').bounding_box()
+        page.screenshot(path='docs/preview.png',clip={'x':0,'y':0,'width':1400,'height':int(block['y']+block['height'])})
+    original=page.input_value('#input')
+    page.locator('.term[data-term="amazing"]').first.click()
+    assert '93.5% → 16.7%' in page.inner_text('.experiment')
+    assert page.input_value('#input')==original
+    with page.expect_download() as analysis:
+        page.click('#save')
+    saved=json.loads(analysis.value.path().read_text())
+    assert saved['experiment']['removed']=='amazing' and len(saved['models'])==6
+    page.emulate_media(media='print')
+    assert page.inner_text('#printed')==original
+    assert not page.is_visible('.remote')
+    page.emulate_media(media='screen')
+    page.get_by_text('Reset experiment').click()
+    assert not page.is_visible('.experiment')
     requests=[]
     def compare(route):
         requests.append(route.request.post_data_json)
@@ -35,7 +52,22 @@ with sync_playwright() as p:
     assert 'Movie word average' in page.inner_text('#insight')
     page.select_option('#domain','food')
     assert page.locator('#insight .cards div').count()==5
+    page.get_by_role('button',name='Model report').click()
+    for task,size in [('sentiment',3),('food',3),('film',3),('emotion',6),('mood',13),('sarcasm',2)]:
+        page.select_option('#task',task)
+        assert page.locator('#matrix td').count()==size*size
+        assert page.locator('#classes tbody tr').count()==size
+    page.check('#normalize')
+    assert '37.0%' in page.inner_text('#matrix')
+    with page.expect_download() as metrics:
+        page.click('#classCSV')
+    assert len(metrics.value.path().read_text().splitlines())==3
     page.get_by_role('button',name='Case study').click()
+    page.check('#share')
+    page.locator('.hour:visible').first.click()
+    with page.expect_download() as day:
+        page.click('#hourlyCSV')
+    assert len(day.value.path().read_text().splitlines())==page.locator('#chart .hour').count()+1
     assert page.locator('.hour').count()>0
     page.get_by_role('button',name='Analyzer').click()
     page.click('#clear')
@@ -52,12 +84,20 @@ with sync_playwright() as p:
                     'els => els.map(el => el.getBoundingClientRect()).map(r => [r.left,r.right])')
                 assert min(left for left,right in bounds)==0, (width,title)
                 assert max(right for left,right in bounds)==width, (width,title)
+    page.click('#sample')
+    assert '5 analyzed' in page.inner_text('#summary')
+    page.fill('#search','meeting')
+    assert page.locator('#rows tbody tr').count()==1
     page.set_input_files('#file',{'name':'input.csv','mimeType':'text/csv','buffer':b'text,id\n"great, thanks",1\n"=1+1",2\n'})
     page.wait_for_function("document.querySelector('#batch').value.length>0")
     page.select_option('#batchDomain','film')
     page.click('#scan')
     assert '2 analyzed' in page.inner_text('#summary')
     assert page.locator('#rows tr').count()==3
+    page.locator('#rows select').first.select_option('Negative')
+    page.check('#pending')
+    assert page.locator('#rows tbody tr').count()==1
+    page.uncheck('#pending')
     page.check('#flagged')
     assert 'No flag' not in page.inner_text('#rows')
     page.uncheck('#flagged')
@@ -67,6 +107,16 @@ with sync_playwright() as p:
         page.click('#download')
     assert "'=1+1" in dl.value.path().read_text()
     assert 'mood_13' in dl.value.path().read_text() and 'film' in dl.value.path().read_text()
+    rows=list(csv.DictReader(dl.value.path().open(encoding='utf-8-sig')))
+    assert len(rows)==2 and rows[0]['human_sentiment']=='Negative'
+    page.unroute('**/api/compare')
+    page.route('**/api/compare',lambda route:route.fulfill(json={'configured':False}))
+    page.reload()
+    page.wait_for_selector('#scan:enabled')
+    assert page.input_value('#batch')==''
+    page.get_by_role('button',name='Analyzer').click()
+    page.wait_for_selector('#availability a')
+    assert not page.is_visible('#remote')
     assert not errors,errors
     browser.close()
     print('Browser checks passed')
