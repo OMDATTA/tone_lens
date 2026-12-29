@@ -1663,18 +1663,20 @@ nav button.active,
 nav button:hover {
   border-bottom-color: transparent;
 }
-nav button::after {
-  content: '';
+nav {
+  position: relative;
+}
+.nav-line {
   position: absolute;
-  bottom: -3px;
+  top: 0;
   left: 0;
-  width: 100%;
   height: 3px;
   background: var(--blue);
-  transform: scaleX(0);
+  border-radius: 3px 3px 0 0;
+  pointer-events: none;
 }
-nav button.active::after {
-  transform: scaleX(1);
+main {
+  overflow-x: clip;
 }
 .repo:hover {
   background: var(--soft);
@@ -1803,8 +1805,10 @@ nav button.active::after {
       box-shadow 0.18s ease,
       transform 0.18s ease;
   }
-  nav button::after {
-    transition: transform 0.22s ease;
+  .nav-line {
+    transition:
+      transform 0.26s cubic-bezier(0.22, 0.75, 0.23, 1),
+      width 0.22s ease;
   }
   .primary:active:not(:disabled) {
     transform: translateY(1px);
@@ -1818,7 +1822,6 @@ nav button.active::after {
   .primary:hover:not(:disabled) svg {
     transform: translateX(3px);
   }
-  main section:not([hidden]),
   .experiment:not([hidden]),
   .pairlabels,
   #chart details[open] p {
@@ -1850,5 +1853,52 @@ nav button.active::after {
     to {
       clip-path: inset(0);
     }
+  }
+}
+
+#filter,
+.pager,
+.audit .row {
+  flex-wrap: wrap;
+}
+.pager {
+  margin-top: 12px;
+}
+.audit {
+  margin-top: 24px;
+  border-top: 1px solid var(--line);
+  padding: 20px;
+  background: var(--tint);
+}
+.audit h3 {
+  font: 500 25px/1.2 var(--serif);
+  letter-spacing: -0.6px;
+}
+.audit p {
+  font-size: 13px;
+  max-width: 95ch;
+}
+.audit-table {
+  overflow: auto;
+}
+.audit-table table {
+  min-width: 640px;
+}
+.audit-table .hit {
+  color: var(--pos);
+  background: var(--success);
+  font-weight: 650;
+}
+.mismatch td:nth-child(3) {
+  color: var(--warn);
+  background: var(--warning);
+  font-weight: 650;
+}
+@media (max-width: 620px) {
+  .audit {
+    padding: 14px;
+  }
+  #progress {
+    margin-left: 0;
   }
 }

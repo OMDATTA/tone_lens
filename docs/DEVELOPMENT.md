@@ -12,7 +12,7 @@ Run commands from the repository root. The [application](../public) uses browser
 
 The analyzer can print the current result or save a JSON file including the input, scores and optional word-removal experiment. Batch review accepts up to 1,000 messages of 1,200 characters each. CSV uploads are limited to 3 MB. A quoted multiline field becomes a single message. Blank lines are skipped. Formula-like values receive a leading apostrophe in CSV exports.
 
-The export keeps the original prediction and appends `human_sentiment`. Filtering never changes which rows are exported. No annotations are written to a server. Changing the batch text, replacing the file, changing domain or reloading clears the working set. Keep exported text out of public repositories.
+The export keeps the original prediction and appends `human_sentiment`. Filtering never changes which rows are exported. Individual annotations remain in the browser. Evaluate labels sends only the three-by-three matrix of counts for the complete batch. Changing an included label invalidates the report. Search and filters affect the table only. Changing the batch text, replacing the file, changing domain or reloading clears the working set. Keep exported text out of public repositories.
 
 ## Deploy on Vercel
 

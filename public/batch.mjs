@@ -1,9 +1,9 @@
 import { analyze, infer } from './engine.mjs';
-import { parseCSV, downloadCSV } from './csv.mjs';
+import { parseCSV } from './csv.mjs';
 
 const $ = (id) => document.getElementById(id);
 const pct = (x) => (100 * x).toFixed(1) + '%';
-const fields = [
+export const fields = [
   'text',
   'sentiment',
   'top_score',
@@ -14,19 +14,17 @@ const fields = [
   'mood_13',
   'human_sentiment',
 ];
-export function initBatch(models, examples) {
+export function initBatch(models, examples, review) {
   let results = [],
     revision = 0,
     fileRequest = 0;
   function clear() {
     revision++;
     results = [];
-    for (const id of ['filter', 'stats', 'reviewHint']) $(id).hidden = true;
-    $('flagged').checked = $('pending').checked = false;
-    $('search').value = '';
+    $('stats').hidden = true;
+    review(null);
     $('download').disabled = true;
     $('scan').disabled = false;
-    $('rows').replaceChildren();
     $('summary').textContent = '';
   }
   $('batch').oninput = $('batchDomain').onchange = clear;
@@ -65,7 +63,6 @@ export function initBatch(models, examples) {
     }
     const domain = $('batchDomain').value;
     if (results.length) {
-      draw();
       return;
     }
     clear();
@@ -103,69 +100,8 @@ export function initBatch(models, examples) {
       item.textContent = label + ' ' + n + ' (' + pct(n / results.length) + ')';
       $('stats').append(item);
     }
-    for (const id of ['filter', 'stats', 'reviewHint']) $(id).hidden = false;
+    $('stats').hidden = false;
     $('scan').disabled = $('download').disabled = false;
-    draw();
+    review(results);
   };
-  function draw() {
-    const query = $('search').value.trim().toLowerCase();
-    const list = results.filter(
-      (r) =>
-        (!$('flagged').checked || r[4] !== 'No flag') &&
-        (!$('pending').checked || !r[8]) &&
-        r[0].toLowerCase().includes(query),
-    );
-    $('rows').replaceChildren();
-    const update = () =>
-      ($('progress').textContent =
-        list.length +
-        ' shown · ' +
-        results.filter((r) => r[8]).length +
-        ' of ' +
-        results.length +
-        ' reviewed');
-    update();
-    if (!list.length) {
-      $('rows').textContent = 'No rows match these filters.';
-      return;
-    }
-    const table = document.createElement('table');
-    const head = table.createTHead().insertRow();
-    for (const name of [
-      'Message',
-      'Your label',
-      'Sentiment',
-      'Score',
-      'Sarcasm',
-      'Review flag',
-      'Domain',
-      'Emotion',
-      'Mood',
-    ]) {
-      const th = document.createElement('th');
-      th.textContent = name;
-      head.append(th);
-    }
-    const body = table.createTBody();
-    list.forEach((row, index) => {
-      const tr = body.insertRow();
-      tr.insertCell().textContent = row[0];
-      const select = document.createElement('select');
-      select.setAttribute('aria-label', 'Your sentiment for row ' + (index + 1));
-      select.add(new Option('Unreviewed', ''));
-      for (const option of ['Positive', 'Neutral', 'Negative', 'Unclear'])
-        select.add(new Option(option, option));
-      select.value = row[8];
-      select.onchange = () => {
-        row[8] = select.value;
-        if ($('pending').checked) draw();
-        else update();
-      };
-      tr.insertCell().append(select);
-      for (const value of row.slice(1, 8)) tr.insertCell().textContent = value;
-    });
-    $('rows').append(table);
-  }
-  $('search').oninput = $('flagged').onchange = $('pending').onchange = draw;
-  $('download').onclick = () => downloadCSV('tonelens-results.csv', [fields, ...results]);
 }

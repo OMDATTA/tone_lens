@@ -2,7 +2,22 @@ import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { analyze, infer } from '../public/engine.mjs';
 
+import { metrics, validMatrix, classes, thresholdReport } from './metrics.mjs';
 let bundle;
+
+function compare(rows) {
+  return Object.fromEntries(
+    tasks.map((key) => {
+      const [a, b] = rows.map((r) => r.predictions[key]);
+      if (!a.scores || !b.scores) return [key, null];
+      const changePP = Object.fromEntries(
+        Object.keys(a.scores).map((label) => [label, 100 * (b.scores[label] - a.scores[label])]),
+      );
+      return [key, { changed: a.label !== b.label, changePP }];
+    }),
+  );
+}
+
 const domains = ['sentiment', 'food', 'film'];
 const tasks = [...domains, 'sarcasm', 'emotion', 'mood'];
 const limits = { characters: 1200, rows: 100 };
@@ -83,7 +98,17 @@ export function endpoint(route) {
         return error(400, 'Expected a JSON object');
       const { domain = 'sentiment' } = body;
       if (!domains.includes(domain)) return error(400, 'Unsupported sentiment domain');
-      const batch = route === 'batch';
+      const { task = 'sentiment' } = body;
+      if (route === 'evaluate' && !['sentiment', 'sarcasm'].includes(task))
+        return error(400, 'Unknown evaluation task');
+      if (route === 'evaluate' && 'matrix' in body) {
+        if (task !== 'sentiment' || 'texts' in body || 'labels' in body)
+          return error(400, 'Send only a sentiment matrix');
+        if (!validMatrix(body.matrix))
+          return error(400, 'Expected a nonempty 3 by 3 matrix of counts from 0 to 1000000');
+        return res.status(200).json({ classes, ...metrics(body.matrix) });
+      }
+      const batch = route !== 'analyze';
       const texts = batch ? body.texts : [body.text];
       if (!Array.isArray(texts) || !texts.length || texts.length > limits.rows)
         return error(400, 'Supply 1–100 texts');
@@ -91,15 +116,70 @@ export function endpoint(route) {
         (t) => typeof t !== 'string' || !t.trim() || t.length > limits.characters,
       );
       if (invalid !== -1) return error(400, 'Expected 1–1200 characters at row ' + (invalid + 1));
+      if (route === 'pair' && texts.length !== 2) return error(400, 'Supply exactly two texts');
+      if (
+        route === 'evaluate' &&
+        (!Array.isArray(body.labels) ||
+          body.labels.length !== texts.length ||
+          !body.labels.every((label) =>
+            (task === 'sarcasm' ? ['Unmarked', 'Sarcastic'] : classes).includes(label),
+          ))
+      )
+        return error(400, 'Supply one valid ' + task + ' label per text');
       const { models, version } = load();
-      const rows = texts.map((t) => classify(models, t.trim(), domain, !batch));
+      if (route === 'evaluate') {
+        if (task === 'sarcasm') {
+          const scores = texts.map((t) => {
+            const p = infer(models.sarcasm, t.trim());
+            return p.known ? p.scores[1] : null;
+          });
+          return res
+            .status(200)
+            .json({ version, task, ...thresholdReport(scores, body.labels, models.sarcasm.threshold) });
+        }
+        const reports = {};
+        for (const key of domains) {
+          const matrix = classes.map(() => [0, 0, 0]);
+          let scored = 0;
+          texts.forEach((text, i) => {
+            const result = infer(models[key], text);
+            if (result.known) {
+              matrix[classes.indexOf(body.labels[i])][classes.indexOf(result.label)]++;
+              scored++;
+            }
+          });
+          reports[key] = {
+            scored,
+            unscored: texts.length - scored,
+            metrics: scored ? metrics(matrix) : null,
+          };
+        }
+        return res.status(200).json({ version, classes, reports });
+      }
+      const cache = new Map();
+      const rows = texts.map((t) => {
+        const text = t.trim();
+        if (!cache.has(text)) cache.set(text, classify(models, text, domain, !batch));
+        return cache.get(text);
+      });
+      if (route === 'pair')
+        return res.status(200).json({ version, domain, rows, changes: compare(rows) });
       if (!batch) return res.status(200).json({ version, domain, ...rows[0] });
       const summary = { Negative: 0, Neutral: 0, Positive: 0, unscored: 0, flagged: 0 };
+      const reasons = {},
+        sarcasm = { scored: 0, flagged: 0 };
       for (const row of rows) {
+        reasons[row.reason] = (reasons[row.reason] ?? 0) + 1;
+        if (row.predictions.sarcasm.scores) {
+          sarcasm.scored++;
+          if (row.predictions.sarcasm.scores.Sarcastic >= models.sarcasm.threshold) sarcasm.flagged++;
+        }
         summary[row.predictions[domain].label ?? 'unscored']++;
         if (row.reason !== 'No flag') summary.flagged++;
       }
-      return res.status(200).json({ version, domain, summary, rows });
+      return res
+        .status(200)
+        .json({ version, domain, summary, rows, reasons, sarcasm, unique: cache.size });
     } catch {
       return error(503, 'Classification service unavailable');
     }

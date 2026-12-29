@@ -116,6 +116,21 @@ with sync_playwright() as p:
     page.click('[data-page=batch-review]')
     page.click('#sample')
     assert '5 analyzed' in page.inner_text('#summary')
+    page.locator('#rows select').first.select_option('Negative')
+    page.check('#disagree')
+    assert page.locator('#rows tbody tr').count()==1
+    with page.expect_request('**/api/evaluate') as evaluation:
+        page.get_by_text('Evaluate labels',exact=True).click()
+    assert evaluation.value.post_data_json=={'matrix':[[0,0,1],[0,0,0],[0,0,0]]}
+    page.wait_for_selector('.audit-table')
+    page.locator('[data-page=batch-review]').press('ArrowRight')
+    page.wait_for_selector('#model-report')
+    page.go_back()
+    page.wait_for_selector('.audit-table')
+    assert page.locator('#rows select').first.input_value()=='Negative'
+    page.locator('#rows select').first.select_option('Positive')
+    assert not page.is_visible('.audit-table')
+    page.uncheck('#disagree')
     page.fill('#search','meeting')
     assert page.locator('#rows tbody tr').count()==1
     page.set_input_files('#file',{'name':'input.csv','mimeType':'text/csv','buffer':b'text,id\n"great, thanks",1\n"=1+1",2\n'})
@@ -139,6 +154,12 @@ with sync_playwright() as p:
     assert 'mood_13' in dl.value.path().read_text() and 'film' in dl.value.path().read_text()
     rows=list(csv.DictReader(dl.value.path().open(encoding='utf-8-sig')))
     assert len(rows)==2 and rows[0]['human_sentiment']=='Negative'
+    page.fill('#batch','\n'.join('great '+str(i) for i in range(55)))
+    page.click('#scan')
+    page.wait_for_selector('.pager')
+    page.get_by_text('Next',exact=True).click()
+    assert page.locator('#rows tbody tr').count()==5
+    assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
     page.unroute('**/api/compare')
     page.route('**/api/compare',lambda route:route.fulfill(json={'configured':False}))
     page.reload()

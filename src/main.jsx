@@ -5,6 +5,8 @@ import { initialize } from '../public/app.mjs';
 import '../public/compare.mjs';
 import { analyze, infer, tokens } from '../public/engine.mjs';
 import { wireExperiment } from '../public/experiment.mjs';
+import Navigation from './Navigation.jsx';
+import Reviews from './Reviews.jsx';
 import PairTest from './PairTest.jsx';
 
 const pct = (x) => (100 * x).toFixed(1) + '%';
@@ -195,8 +197,14 @@ function Prediction(props) {
     </>
   );
 }
+const reviews = createRoot(el('reviews'));
+createRoot(document.querySelector('nav')).render(<Navigation />);
 const root = createRoot(el('result'));
 createRoot(el('pair-test')).render(<PairTest />);
-initialize((data) =>
-  flushSync(() => root.render(data ? <Prediction {...data} /> : 'Analyze a message to see its scores.')),
+initialize(
+  (data) =>
+    flushSync(() =>
+      root.render(data ? <Prediction {...data} /> : 'Analyze a message to see its scores.'),
+    ),
+  (rows) => flushSync(() => reviews.render(rows ? <Reviews rows={rows} /> : null)),
 );

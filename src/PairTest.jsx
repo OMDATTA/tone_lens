@@ -39,7 +39,7 @@ function Results({ data }) {
           label,
           x?.[label] ?? '',
           y?.[label] ?? '',
-          x && y ? ((y[label] - x[label]) * 100).toFixed(3) : '',
+          x && y ? data.changes[key].changePP[label].toFixed(3) : '',
         ]);
     }
     downloadCSV('tonelens-pair.csv', rows);
@@ -82,7 +82,7 @@ function Results({ data }) {
                 <span>{pct(y)}</span>
                 <b>
                   {y > x ? '+' : ''}
-                  {((y - x) * 100).toFixed(1)} pp
+                  {data.changes[task].changePP[label].toFixed(1)} pp
                 </b>
                 <div>
                   <i style={{ width: pct(x) }} />
@@ -124,7 +124,7 @@ export default function PairTest() {
     setStatus('Comparing…');
     setData(null);
     try {
-      const r = await fetch('/api/batch', {
+      const r = await fetch('/api/pair', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ domain, texts: [a, b] }),
@@ -133,7 +133,11 @@ export default function PairTest() {
       if (!r.ok) throw Error();
       const payload = await r.json();
       if (request.current !== controller) return;
-      if (payload.rows?.length !== 2 || !payload.rows.every((row) => row.predictions?.[domain]))
+      if (
+        !payload.changes ||
+        payload.rows?.length !== 2 ||
+        !payload.rows.every((row) => row.predictions?.[domain])
+      )
         throw Error();
       setData(payload);
       setStatus('');

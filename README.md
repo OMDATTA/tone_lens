@@ -41,9 +41,11 @@ Both specialists performed better. For food reviews, the split also kept product
 
 ## Using the site
 
+Use the arrow keys while a workspace button has focus to switch tabs. Home and End jump to the first and last workspace. Drafts, filters and review labels stay in memory while you switch.
+
 The sun, monitor and moon controls in the header select Day, System and Night. ToneLens follows your device by default and remembers manual changes in this browser. Turn on reduced motion in your operating system to skip transitions.
 - **[Pair test](https://tonelens-rkpq.vercel.app/#pair-test)** scores two messages in one API call. Try adding “never” to a support review. Switch classifiers to see which labels moved, then download the score changes with the model version. Both messages go to Vercel when you click Compare pair.
-- **[Batch review](https://tonelens-rkpq.vercel.app/#batch-review)** accepts a [CSV with a text column](sample.csv) or pasted messages. Search, filter flagged rows and record a separate human sentiment label. Export before changing the inputs or closing the tab.
+- **[Batch review](https://tonelens-rkpq.vercel.app/#batch-review)** accepts a [CSV with a text column](sample.csv) or pasted messages. Assign a sentiment label to each message and filter for disagreements. **Evaluate labels** sends only nine counts to calculate agreement, Cohen’s κ and class metrics. Export before changing the input or closing the tab.
 - **[Case study](https://tonelens-rkpq.vercel.app/#case-study)** compares hourly counts and sentiment shares for 93,665 English posts about the 2022 UK leadership transition. The sample describes posting activity and cannot establish public opinion.
 
 ## Run locally
@@ -59,7 +61,7 @@ Open [localhost:8095](http://localhost:8095). The six trained models ship with t
 
 ## Implementation
 
-[React](src) renders predictions, class distributions and paired experiments. The [Node.js API](docs/API.md) and browser use the same inference code. The API loads the model file once per warm function instance and identifies each release by its file hash.
+[React](src) manages workspace navigation, predictions, class distributions, paired experiments and the paginated review table. The [Node.js API](docs/API.md) and browser use the same inference code. The API loads the model file once per warm function instance and identifies each release by its file hash.
 
 Python and scikit-learn fit TF-IDF vectorizers and logistic regression models. A [JavaScript inference engine](public/engine.mjs) loads their vocabulary, IDF values, coefficients and intercepts. [Parity tests](tests/parity.mjs) compare its scores with saved Python outputs.
 

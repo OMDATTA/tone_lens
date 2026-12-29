@@ -4,29 +4,6 @@ import { initReport, initStudy } from './research.mjs';
 const $ = (id) => document.getElementById(id);
 let models, domains;
 
-const pages = document.querySelectorAll('section'),
-  tabs = document.querySelectorAll('nav button');
-function showPage() {
-  const active = [...tabs].find((b) => b.dataset.page === location.hash.slice(1)) || tabs[0];
-  pages.forEach((p) => (p.hidden = p.id !== active.dataset.page));
-  for (const b of tabs) {
-    b.classList.toggle('active', b === active);
-    if (b === active) b.setAttribute('aria-current', 'page');
-    else b.removeAttribute('aria-current');
-  }
-  document.title = 'ToneLens | ' + active.textContent;
-  window.scrollTo(0, 0);
-}
-tabs.forEach(
-  (b) =>
-    (b.onclick = () => {
-      location.hash = b.dataset.page;
-      showPage();
-    }),
-);
-window.addEventListener('hashchange', showPage);
-showPage();
-
 // A decorative line engraving, independent of the inference scores.
 const svg = $('wave');
 for (let i = 0; i < 49; i++) {
@@ -53,7 +30,7 @@ const examples = {
   Food: 'The coffee is rich and delicious, but the packaging was damaged.',
   Film: 'A brilliant performance trapped in a dull, predictable movie.',
 };
-export async function initialize(display) {
+export async function initialize(display, review) {
   function reset() {
     for (const b of $('examples').children)
       b.classList.toggle('selected', examples[b.textContent] === $('input').value);
@@ -102,7 +79,7 @@ export async function initialize(display) {
     const [m, r, d] = await Promise.all([load('models'), load('report'), load('domains')]);
     models = m;
     domains = d;
-    initBatch(m, examples);
+    initBatch(m, examples, review);
     initReport(m, r, d);
     initStudy(m, d.uk);
     $('status').textContent = 'Local models ready';

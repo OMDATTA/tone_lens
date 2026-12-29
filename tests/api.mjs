@@ -52,3 +52,61 @@ for (const body of [
 for (const texts of [[], ['ok', null], Array(101).fill(text)]) await call('batch', { texts }, 400);
 assert.equal((await call('batch', { texts: Array(100).fill(text) })).rows.length, 100);
 console.log('API parity, abstentions, limits and error responses passed');
+const matrix = [
+  [3, 0, 1],
+  [0, 2, 0],
+  [1, 0, 3],
+];
+const audit = await call('evaluate', { matrix });
+assert.equal(audit.accuracy, 0.8);
+assert.equal(audit.macroF1, 2.5 / 3);
+assert.equal(audit.weightedF1, 0.8);
+assert.equal(audit.total, 10);
+assert.equal(audit.perClass[0].precision, 0.75);
+const one = await call('evaluate', {
+  matrix: [
+    [1, 0, 0],
+    [0, 0, 0],
+    [0, 0, 0],
+  ],
+});
+assert.equal(one.kappa, null);
+assert.equal(one.perClass[1].f1, null);
+assert.equal(one.macroF1, 1);
+for (const invalid of [
+  [],
+  null,
+  [[1]],
+  matrix.map((r) => r.map(() => 0)),
+  [[-1, 0.5, 1], matrix[1], matrix[2]],
+])
+  await call('evaluate', { matrix: invalid }, 400);
+const evaluation = await call('evaluate', { texts: [text, '@USER'], labels: ['Positive', 'Neutral'] });
+for (const key of ['sentiment', 'food', 'film']) {
+  assert.equal(evaluation.reports[key].scored, 1);
+  assert.equal(evaluation.reports[key].unscored, 1);
+}
+await call('evaluate', { texts: [text], labels: [] }, 400);
+await call('pair', { texts: [text] }, 400);
+const pair = await call('pair', { texts: ['bad', 'good'] });
+assert.equal(pair.changes.sentiment.changed, true);
+assert.ok(pair.changes.sentiment.changePP.Positive > 0);
+assert.equal((await call('pair', { texts: ['@USER', text] })).changes.sentiment, null);
+const repeated = await call('batch', { texts: [text, text] });
+assert.equal(repeated.unique, 1);
+assert.equal(repeated.sarcasm.flagged, 2);
+assert.equal(repeated.reasons['Possible sarcasm'], 2);
+console.log('Evaluation, pair deltas, duplicate accounting and abstentions passed');
+const sweep = await call('evaluate', {
+  task: 'sarcasm',
+  texts: [text, '@USER'],
+  labels: ['Sarcastic', 'Unmarked'],
+});
+assert.equal(sweep.scored, 1);
+assert.equal(sweep.unscored, 1);
+assert.equal(sweep.curve.find((p) => p.threshold === 0.5).tp, 1);
+assert.equal(sweep.curve.find((p) => p.threshold === 0.95).fn, 1);
+assert.equal(sweep.curve.find((p) => p.threshold === 0.95).precision, null);
+await call('evaluate', { task: 'sarcasm', texts: [text], labels: ['Neutral'] }, 400);
+await call('evaluate', { matrix, texts: [text] }, 400);
+console.log('Sarcasm decision thresholds passed');

@@ -31,13 +31,7 @@
         <a class="brand" href="#analyzer"
           ><img width="34" height="34" src="mark.svg" alt="" />ToneLens</a
         >
-        <nav aria-label="Workspace">
-          <button data-page="analyzer" class="active">Analyzer</button
-          ><button data-page="batch-review">Batch review</button
-          ><button data-page="model-report">Model report</button
-          ><button data-page="case-study">Case study</button
-          ><button data-page="pair-test">Pair test</button>
-        </nav>
+        <nav aria-label="Workspace"></nav>
         <div class="tools">
           <fieldset id="appearance">
             <legend>Appearance</legend>
@@ -185,21 +179,7 @@
           </div>
           <p id="summary" role="status"></p>
           <div id="stats" hidden></div>
-          <div hidden id="filter" class="row">
-            <label><input type="checkbox" id="flagged" /> Flagged only</label
-            ><label><input type="checkbox" id="pending" /> Unreviewed only</label
-            ><input
-              id="search"
-              type="search"
-              placeholder="Search messages"
-              aria-label="Search messages"
-            /><span id="progress"></span>
-          </div>
-          <p id="reviewHint" hidden>
-            Record your assessment next to each prediction. Export before editing the input or leaving
-            the page. Decisions are kept in this tab only.
-          </p>
-          <div id="rows"></div>
+          <div id="reviews"></div>
         </article>
       </section>
       <section hidden id="model-report">
