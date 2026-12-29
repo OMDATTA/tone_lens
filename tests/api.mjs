@@ -110,3 +110,45 @@ assert.equal(sweep.curve.find((p) => p.threshold === 0.95).precision, null);
 await call('evaluate', { task: 'sarcasm', texts: [text], labels: ['Neutral'] }, 400);
 await call('evaluate', { matrix, texts: [text] }, 400);
 console.log('Sarcasm decision thresholds passed');
+const passage = '  😊 Great service!\r\n  @USER\nI hate this.  ';
+const doc = await call('document', { text: passage });
+assert.deepEqual(
+  doc.sentences.map((s) => passage.slice(s.start, s.end)),
+  ['😊 Great service!', '@USER', 'I hate this.'],
+);
+assert.equal(doc.totals.unscored, 1);
+assert.equal(doc.totals.changes, 0);
+assert.equal(doc.sentences[1].score, null);
+assert.equal((await call('document', { text: 'I love this! I hate this.' })).totals.changes, 1);
+for (const value of ['', 123, 'a'.repeat(1201), 'Test. '.repeat(81), 'a'.repeat(12001)])
+  await call('document', { text: value }, 400);
+assert.equal((await call('document', { text: 'Test. '.repeat(80) })).sentences.length, 80);
+const { default: handler } = await import('../api/document.js');
+process.env.TONELENS_ORIGINS = 'https://demo.example';
+for (const [origin, expected] of [
+  ['https://demo.example', 204],
+  ['https://demo.example.invalid', 403],
+  ['null', 403],
+]) {
+  const res = {
+    setHeader(k, v) {
+      this[k] = v;
+    },
+    status(code) {
+      this.code = code;
+      return this;
+    },
+    json() {},
+    end() {},
+  };
+  await handler({ method: 'OPTIONS', headers: { origin } }, res);
+  assert.equal(res.code, expected);
+  assert.equal(res['Access-Control-Allow-Origin'], expected === 204 ? origin : undefined);
+}
+delete process.env.TONELENS_ORIGINS;
+const { specification } = await import('../server/openapi.mjs');
+for (const [path, actions] of Object.entries(specification.paths)) {
+  const action = actions.post || actions.get;
+  await call(path.split('/').pop(), action.requestBody?.content['application/json'].example);
+}
+console.log('Passage offsets, limits, origin policy and API examples passed');

@@ -7,11 +7,14 @@ Run `npm ci && npm run dev` from the project root. Replace the local origin with
 | GET | [/api/health](https://tonelens-rkpq.vercel.app/api/health) | Readiness after a sample prediction with every classifier, model count and version |
 | GET | [/api/models](https://tonelens-rkpq.vercel.app/api/models) | Labels, feature counts, thresholds, accepted domains and request limits |
 | POST | /api/analyze | Six predictions, review reason and up to five term contributions per classifier |
+| POST | /api/document | Sentence offsets, sentiment and sarcasm scores, review reasons and label changes |
 | POST | /api/batch | Predictions in request order, plus summary, unique message count, review reasons and sarcasm totals |
 | POST | /api/pair | Two messages scored together, with label changes and percentage-point shifts for each classifier |
 | POST | /api/evaluate | Aggregate reviewer agreement, labeled sentiment benchmarks or a sarcasm threshold sweep |
 | GET | /api/compare | Whether a transformer host is configured. This does not test its availability. |
 | POST | /api/compare | Optional transformer prediction for one message. Requires [separate setup](DEVELOPMENT.md#optional-transformer-comparison). |
+
+[Import the public OpenAPI description](https://tonelens-rkpq.vercel.app/openapi.json) to try the core endpoints. The optional transformer proxy has separate hosting requirements.
 
 ## Example requests
 
@@ -52,3 +55,34 @@ curl http://localhost:8095/api/evaluate -H 'Content-Type: application/json' \
 **Sentiment evaluation.** Supply one label for each of 1–100 texts. Each of the three domains reports its own scored and unscored counts. Compare coverage as well as scores. An empty scored subset yields null metrics. Macro F1 averages classes present in the predictions or reference labels. Weighted F1 uses the human class counts. Undefined precision, recall, F1 or Cohen’s κ is null.
 
 **Sarcasm evaluation.** The API computes scores once and counts true positives, false positives, true negatives and false negatives at thresholds from 0.05 through 0.95 in steps of 0.05. A score equal to the threshold counts as positive. The API reports precision, recall and F1 for the Sarcastic class. Select a threshold on validation data and measure it on a separate test set. Requests never change the deployed threshold. The labeled examples here illustrate request formats only.
+
+## Passages
+
+The [reader](https://tonelens-rkpq.vercel.app/#passages) processes text locally. Calling the API sends the text to Vercel. This example runs in Colab using requests and pandas.
+
+```python
+import pandas as pd
+import requests
+
+text = "The service was excellent. The coffee was cold."
+response = requests.post(
+    "https://tonelens-rkpq.vercel.app/api/document",
+    json={"text": text, "domain": "food"},
+    timeout=30,
+)
+response.raise_for_status()
+report = response.json()
+source = text.encode("utf-16-le")
+for row in report["sentences"]:
+    row["sentence"] = source[2 * row["start"]:2 * row["end"]].decode("utf-16-le")
+print(report["totals"])
+display(pd.DataFrame(report["sentences"]))
+```
+
+Submit up to 12,000 UTF-16 code units in at most 80 English sentences, each up to 1,200 units. Start offsets are inclusive and end offsets are exclusive. In JavaScript use `text.slice(start, end)`. The response omits the original text. Segmentation uses the runtime’s English sentence rules, which can vary slightly between browsers and Node.
+
+The sentiment score belongs to the top class. The sarcasm score always belongs to the sarcastic class. A null score means the classifier found no matching features. A label change requires two adjacent, scored sentences. Unscored sentences interrupt the comparison. Review flags count missing vocabulary, possible sarcasm or mixed sentiment. Inspect each passage in context before interpreting a change.
+
+## Browser integrations
+
+Server-side clients can use the public URLs directly. For an external browser app, the site operator can configure `TONELENS_ORIGINS` in Vercel with comma-separated exact origins including scheme and optional port, then redeploy. For example, `https://research.example,https://demo.example`. No wildcard or credentials are enabled. By default there are no external browser origins. This setting controls which third-party browser pages may read responses. It does not authenticate callers. The optional transformer proxy stays same-origin.

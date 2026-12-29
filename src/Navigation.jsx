@@ -5,6 +5,7 @@ const pages = {
   'model-report': 'Model report',
   'case-study': 'Case study',
   'pair-test': 'Pair test',
+  passages: 'Passages',
 };
 const ids = Object.keys(pages);
 function current() {

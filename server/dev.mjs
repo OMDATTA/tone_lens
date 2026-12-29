@@ -2,7 +2,16 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname } from 'node:path';
 const handlers = new Map();
-for (const route of ['health', 'models', 'analyze', 'batch', 'compare', 'pair', 'evaluate']) {
+for (const route of [
+  'health',
+  'models',
+  'analyze',
+  'batch',
+  'compare',
+  'pair',
+  'evaluate',
+  'document',
+]) {
   handlers.set('/api/' + route, (await import('../api/' + route + '.js')).default);
 }
 const mime = {

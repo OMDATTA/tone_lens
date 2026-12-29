@@ -4,7 +4,8 @@ import { createPortal, flushSync } from 'react-dom';
 import { initialize } from '../public/app.mjs';
 import '../public/compare.mjs';
 import { analyze, infer, tokens } from '../public/engine.mjs';
-import { wireExperiment } from '../public/experiment.mjs';
+import Passages from './Passages.jsx';
+import { omit, wireExperiment } from '../public/experiment.mjs';
 import Navigation from './Navigation.jsx';
 import Reviews from './Reviews.jsx';
 import PairTest from './PairTest.jsx';
@@ -135,14 +136,72 @@ function Evidence({ models, text, domain, s, a }) {
   );
 }
 
+function WordNote({ models, text, domain, s }) {
+  const cue = s.cues[0];
+  if (!cue) return <Note />;
+  const after = infer(models[domain], omit(text, cue.term));
+  if (!after.known) return <Note />;
+  function inspect() {
+    const button = Array.from(el('evidence').querySelectorAll('.term')).find(
+      (b) => b.dataset.term === cue.term,
+    );
+    if (!button) return;
+    if (button.getAttribute('aria-pressed') !== 'true') button.click();
+    el('evidence')
+      .querySelector('.experiment')
+      ?.scrollIntoView({
+        block: 'center',
+        behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+      });
+    button.focus({ preventScroll: true });
+  }
+  return (
+    <button className="wordnote" onClick={inspect}>
+      <span className="note-title">
+        {s.label} score <span>Test removal ↘</span>
+      </span>
+      {[
+        ['Original', s.scores[s.idx]],
+        ['Without “' + cue.term + '”', after.scores[s.idx]],
+      ].map(([label, v]) => (
+        <span className="note-line" key={label}>
+          <span>{label}</span>
+          <i>
+            <i style={{ width: pct(v) }} />
+          </i>
+          <b>{pct(v)}</b>
+        </span>
+      ))}
+    </button>
+  );
+}
+function Note() {
+  return (
+    <a className="note-link" href="#passages">
+      Working with a longer review?
+      <br />
+      Read it sentence by sentence →
+    </a>
+  );
+}
+function Empty({ children }) {
+  return (
+    <>
+      {children}
+      {createPortal(<Note />, el('margin-note'))}
+    </>
+  );
+}
 function Prediction(props) {
   const { models, text, domain } = props;
   const { sentiment: s, sarcasm: a, reason } = analyze(models, text, domain);
-  if (!s.known && !a.known) return 'No recognized vocabulary. Try a longer English message.';
+  if (!s.known && !a.known)
+    return <Empty>No recognized vocabulary. Try a longer English message.</Empty>;
   const names = models[domain].names;
   const cutoff = models.sarcasm.threshold;
   return (
     <>
+      {createPortal(<WordNote {...props} s={s} />, el('margin-note'))}
       <div className="row outcome">
         <div className="big">{s.label}</div>
         <span className={'flag ' + (reason === 'No flag' ? 'ok' : '')}>
@@ -204,7 +263,8 @@ createRoot(el('pair-test')).render(<PairTest />);
 initialize(
   (data) =>
     flushSync(() =>
-      root.render(data ? <Prediction {...data} /> : 'Analyze a message to see its scores.'),
+      root.render(data ? <Prediction {...data} /> : <Empty>Analyze a message to see its scores.</Empty>),
     ),
   (rows) => flushSync(() => reviews.render(rows ? <Reviews rows={rows} /> : null)),
+  (models) => createRoot(el('passages')).render(<Passages models={models} />),
 );

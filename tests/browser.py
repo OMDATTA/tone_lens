@@ -21,6 +21,10 @@ with sync_playwright() as p:
     def theme(name):
         page.wait_for_selector(f'html[data-theme="{name}"]')
     theme('night')
+    if os.getenv('UPDATE_PREVIEW'):
+        page.screenshot(path='docs/night.png',clip={'x':0,'y':0,'width':1400,'height':int(block['y']+block['height'])})
+    page.click('.wordnote')
+    assert '93.5% → 16.7%' in page.inner_text('.experiment')
     page.get_by_role('radio',name='Day mode').check()
     theme('day')
     page.reload()
@@ -95,7 +99,7 @@ with sync_playwright() as p:
     assert 'No recognized' in page.inner_text('#result')
     for width in [2560,1920,1440,1024,901,900,768,390,320]:
         page.set_viewport_size({'width':width,'height':820})
-        for title in ['Analyzer','Model report','Case study','Pair test','Batch review']:
+        for title in ['Analyzer','Model report','Case study','Pair test','Passages','Batch review']:
             page.get_by_role('button',name=title,exact=True).click()
             assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),title
             if width > 900:
@@ -103,6 +107,15 @@ with sync_playwright() as p:
                     'els => els.map(el => el.getBoundingClientRect()).map(r => [r.left,r.right])')
                 assert min(left for left,right in bounds)==0, (width,title)
                 assert max(right for left,right in bounds)==width, (width,title)
+    page.click('[data-page=passages]')
+    page.fill('#passages textarea','I love this! I hate this.')
+    page.get_by_text('Read passage',exact=True).click()
+    assert page.locator('.sentences button').count()==2
+    page.locator('.sequence button').last.click()
+    assert 'I hate this.' in page.inner_text('.excerpt')
+    with page.expect_download() as passage:
+        page.locator('#passages').get_by_text('Export CSV',exact=True).click()
+    assert len(passage.value.path().read_text().splitlines())==3
     page.click('[data-page=pair-test]')
     page.get_by_text('Compare pair',exact=True).click()
     page.wait_for_selector('.shift')

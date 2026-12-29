@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { analyze, infer } from '../public/engine.mjs';
 
 import { metrics, validMatrix, classes, thresholdReport } from './metrics.mjs';
+import { segment, readDocument, documentLimits } from '../public/document.mjs';
 let bundle;
 
 function compare(rows) {
@@ -20,7 +21,7 @@ function compare(rows) {
 
 const domains = ['sentiment', 'food', 'film'];
 const tasks = [...domains, 'sarcasm', 'emotion', 'mood'];
-const limits = { characters: 1200, rows: 100 };
+const limits = { characters: 1200, rows: 100, document: documentLimits };
 
 function load() {
   if (bundle) return bundle;
@@ -71,6 +72,26 @@ export function endpoint(route) {
   return async function handler(req, res) {
     res.setHeader('Cache-Control', 'no-store');
     const error = (status, message) => res.status(status).json({ error: message });
+    // Only explicitly listed browser origins can read inference results.
+    const origin = req.headers?.origin;
+    res.setHeader('Vary', 'Origin');
+    const allowed =
+      origin &&
+      origin !== 'null' &&
+      (process.env.TONELENS_ORIGINS || '')
+        .split(',')
+        .map((o) => o.trim())
+        .includes(origin);
+    if (allowed) {
+      res.setHeader('Access-Control-Allow-Origin', origin);
+      res.setHeader('Access-Control-Allow-Methods', method + ', OPTIONS');
+      res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+      res.setHeader('Access-Control-Max-Age', '600');
+    }
+    if (req.method === 'OPTIONS') {
+      if (!allowed) return error(403, 'Origin not enabled');
+      return res.status(204).end();
+    }
     if (req.method !== method) {
       res.setHeader('Allow', method);
       return error(405, 'Use ' + method);
@@ -98,6 +119,16 @@ export function endpoint(route) {
         return error(400, 'Expected a JSON object');
       const { domain = 'sentiment' } = body;
       if (!domains.includes(domain)) return error(400, 'Unsupported sentiment domain');
+      if (route === 'document') {
+        let parts;
+        try {
+          parts = segment(body.text);
+        } catch (e) {
+          return error(400, e.message);
+        }
+        const { models, version } = load();
+        return res.status(200).json({ version, ...readDocument(models, body.text, domain, parts) });
+      }
       const { task = 'sentiment' } = body;
       if (route === 'evaluate' && !['sentiment', 'sarcasm'].includes(task))
         return error(400, 'Unknown evaluation task');

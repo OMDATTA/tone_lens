@@ -1,3 +1,5 @@
+import { writeFile } from 'node:fs/promises';
+import { specification } from './openapi.mjs';
 import { cp, mkdir, rm } from 'node:fs/promises';
 import { build } from 'esbuild';
 await rm('dist', { recursive: true, force: true });
@@ -12,3 +14,4 @@ await build({
   outfile: 'dist/site.js',
   define: { 'process.env.NODE_ENV': '"production"' },
 });
+await writeFile('dist/openapi.json', JSON.stringify(specification, null, 2));

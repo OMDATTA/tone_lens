@@ -165,7 +165,7 @@ footer,
   justify-content: space-between;
 }
 .top {
-  height: 76px;
+  overflow-x: clip;
 }
 .brand,
 .repo,
@@ -252,16 +252,6 @@ p {
 .intro > *:not(svg) {
   z-index: 1;
   position: relative;
-}
-#wave {
-  position: absolute;
-  right: 0;
-  top: 7%;
-  height: 88%;
-  width: 40%;
-  color: #2859c8;
-  stroke-width: 0.85;
-  opacity: 0.85;
 }
 h2 {
   font-size: 19px;
@@ -710,12 +700,6 @@ tr > :first-child {
   background: var(--subtle);
 }
 @media (max-width: 1050px) {
-  #wave {
-    width: 32%;
-  }
-  #analyzer .intro p {
-    max-width: 64%;
-  }
   article {
     padding: 23px;
   }
@@ -754,9 +738,6 @@ tr > :first-child {
   .plots {
     gap: 25px;
   }
-  #wave {
-    width: 33%;
-  }
   .cards {
     grid-template-columns: repeat(3, 1fr);
     row-gap: 15px;
@@ -772,9 +753,6 @@ tr > :first-child {
   }
   .intro {
     padding: 28px 0 21px;
-  }
-  #wave {
-    display: none;
   }
   h1 {
     font-size: clamp(30px, 8.7vw, 44px);
@@ -885,11 +863,7 @@ tr > :first-child {
     font-size: 12px;
   }
 }
-@media (min-width: 1051px) {
-  #analyzer .intro p {
-    max-width: 59%;
-  }
-}
+
 @media (max-width: 680px) {
   #examples button {
     min-height: 34px;
@@ -912,9 +886,6 @@ tr > :first-child {
   .intro,
   footer.wrap {
     padding-inline: var(--inset);
-  }
-  #wave {
-    right: var(--inset);
   }
   article {
     border-inline: 0;
@@ -967,15 +938,6 @@ tr > :first-child {
 h1 {
   font-weight: 440;
   font-size: clamp(42px, 4.1vw, 65px);
-}
-#wave {
-  color: #89c4ff;
-  opacity: 1;
-  stroke-width: 0.95;
-  right: 0;
-  width: 42%;
-  top: 0;
-  height: 100%;
 }
 .intro:after {
   content: '';
@@ -1244,9 +1206,6 @@ footer span {
   margin-right: auto;
 }
 @media (max-width: 1050px) {
-  #wave {
-    width: 33%;
-  }
   .intro:after {
     left: 67%;
   }
@@ -1353,7 +1312,6 @@ footer span {
   }
   nav,
   .repo,
-  #wave,
   .examples,
   .action,
   .paper,
@@ -1733,9 +1691,6 @@ main {
     background: color-mix(in srgb, #2757af var(--share), var(--tint));
     color: var(--ink);
   }
-  [data-theme='night'] #wave {
-    color: #79aaf0;
-  }
   [data-theme='night'] .flag:before {
     background: currentColor;
   }
@@ -1900,5 +1855,252 @@ main {
   }
   #progress {
     margin-left: 0;
+  }
+}
+
+/* Editorial header and word-removal comparison */
+#analyzer .intro {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  align-items: center;
+  gap: 36px;
+}
+#analyzer .intro p {
+  max-width: 100%;
+}
+#analyzer .intro::after {
+  display: none;
+}
+#margin-note {
+  border-left: 1px solid #ffffff40;
+  padding-left: clamp(18px, 3vw, 56px);
+  min-width: 0;
+}
+.wordnote,
+.note-link {
+  display: block;
+  width: 100%;
+  text-align: left;
+  max-width: 680px;
+  padding: 8px;
+  color: #eff5ff;
+  background: transparent;
+  border: none;
+}
+.note-link {
+  font: 400 21px/1.55 var(--serif);
+  text-decoration: none;
+}
+.wordnote:hover,
+.note-link:hover {
+  background: #ffffff0c;
+}
+.note-title,
+.note-line {
+  display: grid;
+  align-items: center;
+  gap: 15px;
+}
+.note-title {
+  grid-template-columns: 1fr auto;
+  padding-bottom: 8px;
+  margin-bottom: 11px;
+  border-bottom: 1px solid #ffffff30;
+  font-size: 14px;
+  font-weight: 600;
+}
+.note-title span {
+  color: #afd3ff;
+  font-size: 12px;
+}
+.note-line {
+  grid-template-columns: minmax(0, 1fr) 1.4fr 51px;
+  margin: 7px 0;
+  font-size: 13px;
+  font-weight: 450;
+}
+.note-line > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.note-line b {
+  text-align: right;
+}
+.note-line i {
+  height: 6px;
+  display: block;
+  background: #ffffff24;
+}
+.note-line i i {
+  background: #81dfc9;
+}
+.note-line:last-child i i {
+  background: #99beff;
+}
+kbd {
+  font:
+    11px Public,
+    sans-serif;
+  margin-right: 12px;
+  color: var(--muted);
+}
+#passages .row {
+  flex-wrap: wrap;
+}
+#passages textarea {
+  background: var(--field);
+  padding: 20px;
+  font-size: 20px;
+  line-height: 1.65;
+  border: 1px solid var(--edge);
+  border-radius: 5px;
+  min-height: 320px;
+  margin: 20px 0;
+}
+.sequence {
+  display: flex;
+  gap: 4px;
+  margin-top: 20px;
+  overflow: auto;
+  padding: 4px 0 8px;
+}
+.sequence button {
+  display: block;
+  min-width: 33px;
+  flex: 1;
+  border: 0;
+  padding: 5px 2px;
+  background: none;
+  font-size: 12px;
+}
+.sequence i {
+  display: block;
+  width: 100%;
+  height: 10px;
+  margin-bottom: 5px;
+  background: var(--track);
+}
+.sequence button[aria-pressed='true'] {
+  box-shadow: inset 0 0 0 1px var(--blue);
+  color: var(--blue);
+}
+.excerpt {
+  margin: 10px 0 25px;
+  padding: 18px;
+  background: var(--subtle);
+  border-left: 3px solid var(--blue);
+}
+.excerpt blockquote {
+  font: 400 24px/1.4 var(--serif);
+  margin: 14px 0;
+  overflow-wrap: anywhere;
+}
+.excerpt .row {
+  font-size: 14px;
+}
+.sentences {
+  max-height: 370px;
+  overflow: auto;
+  margin-top: 12px;
+}
+.sentences button {
+  display: grid;
+  grid-template-columns: 30px 1fr 78px;
+  text-align: left;
+  width: 100%;
+  padding: 14px 8px;
+  border: none;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+.sentences button[aria-pressed='true'] {
+  background: var(--soft);
+}
+.sentences b {
+  text-align: right;
+  font-size: 12px;
+}
+.sentences span:first-child {
+  font-size: 12px;
+  color: var(--muted);
+}
+.sentences button:focus-visible,
+.sequence button:focus-visible {
+  outline-offset: -3px;
+}
+@media (min-width: 901px) and (max-width: 1170px) {
+  nav {
+    gap: 8px;
+  }
+  nav button {
+    font-size: 12px;
+  }
+  .tools {
+    gap: 6px;
+  }
+  .repo {
+    padding-inline: 6px;
+  }
+  .top {
+    gap: 7px;
+  }
+  .top .brand {
+    font-size: 21px;
+  }
+}
+@media (max-width: 900px) {
+  #analyzer .intro {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  #margin-note {
+    border: 0;
+    padding: 0;
+  }
+  .wordnote {
+    padding: 0;
+  }
+  .note-link {
+    font-size: 16px;
+    padding: 0;
+  }
+}
+@media (max-width: 560px) {
+  kbd {
+    display: none;
+  }
+  .note-line {
+    grid-template-columns: minmax(0, 1.35fr) 1fr 43px;
+    gap: 6px;
+    font-size: 12px;
+  }
+  .sentences button {
+    grid-template-columns: 20px 1fr 60px;
+    font-size: 13px;
+  }
+}
+@media print {
+  #margin-note {
+    display: none;
+  }
+  #analyzer .intro {
+    display: block;
+  }
+}
+
+@media (max-width: 480px) {
+  nav {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0;
+  }
+  nav button {
+    padding-inline: 1px;
+  }
+  .intro h1 {
+    font-size: clamp(30px, 8.2vw, 40px);
   }
 }

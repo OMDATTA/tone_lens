@@ -4,25 +4,6 @@ import { initReport, initStudy } from './research.mjs';
 const $ = (id) => document.getElementById(id);
 let models, domains;
 
-// A decorative line engraving, independent of the inference scores.
-const svg = $('wave');
-for (let i = 0; i < 49; i++) {
-  const u = i / 48;
-  const path = document.createElementNS(svg.namespaceURI, 'path');
-  const points = [];
-  for (let x = 0; x <= 480; x += 2) {
-    const t = x / 480,
-      envelope = Math.sin(Math.PI * t) ** 1.6;
-    const y =
-      90 +
-      0.84 *
-        envelope *
-        (55 * Math.sin(11 * t + 2.7 * u - 1) + 19 * Math.cos(17 * t - 2 * u) + 37 * (u - 0.5));
-    points.push((x ? 'L' : 'M') + x + ' ' + y.toFixed(1));
-  }
-  path.setAttribute('d', points.join(''));
-  svg.append(path);
-}
 const examples = {
   Sarcasm: 'Amazing, another meeting that could have been an email.',
   Praise: 'The support team was helpful and the service was excellent.',
@@ -30,7 +11,7 @@ const examples = {
   Food: 'The coffee is rich and delicious, but the packaging was damaged.',
   Film: 'A brilliant performance trapped in a dull, predictable movie.',
 };
-export async function initialize(display, review) {
+export async function initialize(display, review, ready) {
   function reset() {
     for (const b of $('examples').children)
       b.classList.toggle('selected', examples[b.textContent] === $('input').value);
@@ -79,6 +60,7 @@ export async function initialize(display, review) {
     const [m, r, d] = await Promise.all([load('models'), load('report'), load('domains')]);
     models = m;
     domains = d;
+    ready(m);
     initBatch(m, examples, review);
     initReport(m, r, d);
     initStudy(m, d.uk);

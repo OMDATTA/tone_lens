@@ -8,7 +8,7 @@ ToneLens is a browser-based tool for reviewing English posts and product or movi
 
 > Amazing, another meeting that could have been an email.
 
-Open the [analyzer](https://tonelens-rkpq.vercel.app/#analyzer) and select **amazing** under **Word contributions**. ToneLens scores the sentence a second time with that word removed.
+Open the [analyzer](https://tonelens-rkpq.vercel.app/#analyzer) and select **Test removal** in the header or **amazing** under **Word contributions**. ToneLens scores the sentence a second time with that word removed.
 
 | Input | Positive score | Sarcasm score | Top sentiment |
 |---|---:|---:|---|
@@ -40,6 +40,9 @@ Both specialists performed better. For food reviews, the split also kept product
 [Inspect all six confusion matrices](https://tonelens-rkpq.vercel.app/#model-report) · [Read the paired rewrite analysis](docs/RESEARCH.md#paired-rewrites)
 
 ## Using the site
+
+- **[Passages](https://tonelens-rkpq.vercel.app/#passages)** reads up to 80 sentences locally. Select a numbered segment, filter for label changes, then export the sentence scores to CSV.
+- **[API guide](docs/API.md)** includes a Python example for the same task. Import the [OpenAPI description](https://tonelens-rkpq.vercel.app/openapi.json) into a client to try the endpoints.
 
 Use the arrow keys while a workspace button has focus to switch tabs. Home and End jump to the first and last workspace. Drafts, filters and review labels stay in memory while you switch.
 
