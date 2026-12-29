@@ -1214,6 +1214,10 @@ footer span {
   .top {
     height: auto;
   }
+  main.wrap {
+    width: 100%;
+    padding-inline: 4vw;
+  }
   .intro {
     margin-inline: -4vw;
     padding-inline: 4vw;
@@ -1717,9 +1721,11 @@ main {
     gap: 6px;
   }
   .repo {
-    font-size: 0;
-    gap: 0;
-    padding: 8px;
+    font-size: 12px;
+    padding: 7px 5px;
+  }
+  .repo svg {
+    display: none;
   }
   .brand {
     font-size: 21px;
@@ -2102,5 +2108,180 @@ kbd {
   }
   .intro h1 {
     font-size: clamp(30px, 8.2vw, 40px);
+  }
+}
+
+/* Validation and test curves */
+#cutoffs .row {
+  flex-wrap: wrap;
+}
+.study-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.14fr);
+  gap: clamp(30px, 5vw, 98px);
+  margin: 12px 0 24px;
+}
+.boundary {
+  font-weight: 600;
+  margin: 14px 0 0;
+}
+.boundary output {
+  font: 500 27px var(--serif);
+}
+#cutoff {
+  width: 100%;
+  margin: 4px 0 14px;
+  cursor: pointer;
+  min-height: 22px;
+}
+.finding {
+  padding: 0 0 0 15px;
+  margin: 0 0 20px;
+  border-left: 3px solid var(--blue);
+  font-size: 15px;
+}
+.finding strong {
+  font-size: 19px;
+}
+#cutoffs .caption {
+  max-width: none;
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+  font-size: 13px;
+}
+.curve {
+  padding: 20px 26px 20px 16px;
+  background: var(--tint);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.curveKey,
+.axisX,
+.axisY {
+  display: flex;
+  justify-content: space-between;
+}
+.curveKey {
+  margin: 0 0 16px 46px;
+  text-transform: capitalize;
+  font-size: 14px;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.curveKey span:before {
+  content: '';
+  display: inline-block;
+  width: 18px;
+  height: 3px;
+  vertical-align: middle;
+  background: currentColor;
+  margin-right: 7px;
+}
+.precision {
+  color: var(--blue);
+}
+.recall {
+  color: var(--pos);
+}
+.graph {
+  position: relative;
+  margin-left: 46px;
+}
+.graph svg {
+  width: 100%;
+  height: 180px;
+  display: block;
+  overflow: visible;
+}
+.graph path {
+  stroke: currentColor;
+}
+.graph i {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  background: currentColor;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 2px solid var(--tint);
+}
+.axisY,
+.axisX {
+  font-size: 11px;
+  color: var(--muted);
+}
+.axisY {
+  flex-direction: column;
+  position: absolute;
+  left: -45px;
+  top: -8px;
+  bottom: -8px;
+  text-align: right;
+}
+.axisX {
+  margin: 11px -9px 0 37px;
+}
+@media (max-width: 850px) {
+  .study-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .curve {
+    padding: 12px 13px 12px 2px;
+  }
+  .curveKey {
+    margin-left: 10px;
+    font-size: 12px;
+  }
+  .axisX {
+    font-size: 10px;
+  }
+  .graph svg {
+    height: 155px;
+  }
+}
+
+.note-title .effect {
+  color: inherit;
+  font: 500 21px/1.25 var(--serif);
+  letter-spacing: -0.4px;
+}
+.effect b {
+  font:
+    600 13px Public,
+    sans-serif;
+  color: #96e4ce;
+  margin-left: 8px;
+  white-space: nowrap;
+}
+#margin-note .wordnote:focus-visible {
+  outline-color: #b8d5ff;
+}
+@media (max-width: 550px) {
+  .note-title .effect {
+    font-size: 17px;
+  }
+  .note-title {
+    gap: 6px;
+  }
+  .effect b {
+    font-size: 12px;
+    margin-left: 4px;
+  }
+}
+@media (max-width: 355px) {
+  .top .brand {
+    font-size: 18px;
+    gap: 4px;
+  }
+  .top .brand img {
+    width: 26px;
+  }
+  .tools {
+    gap: 4px;
+  }
+  #appearance svg {
+    width: 29px;
+    padding: 6px;
   }
 }

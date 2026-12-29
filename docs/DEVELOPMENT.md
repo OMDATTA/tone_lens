@@ -14,6 +14,12 @@ The analyzer can print the current result or save a JSON file including the inpu
 
 The export keeps the original prediction and appends `human_sentiment`. Filtering never changes which rows are exported. Individual annotations remain in the browser. Evaluate labels sends only the three-by-three matrix of counts for the complete batch. Changing an included label invalidates the report. Search and filters affect the table only. Changing the batch text, replacing the file, changing domain or reloading clears the working set. Keep exported text out of public repositories.
 
+## Rebuild the cutoff study
+
+Run `python training/thresholds.py` from the root after fitting or replacing the models. An optional argument specifies the dataset cache directory. This uses the Python training dependencies and Node 22. The script checks the two English sarcasm CSVs against the recorded hashes, reuses the training split definitions and passes texts to Node through a local pipe. Only aggregate statistics go into server/thresholds.json.
+
+The replay uses the same scoring convention as the training report, including the model intercept for an empty feature vector. Interactive predictions abstain in that situation. The build checks the weights digest and the original test confusion matrix before publishing the study. Rebuild the study whenever the combined weights change.
+
 ## Deploy on Vercel
 
 Import this repository in Vercel. Select Other, keep the repository root, let vercel.json run `npm run build` and serve `dist`. Clear conflicting dashboard overrides. After deployment check /api/health and run Pair test. The local models work immediately. The transformer comparison needs the separate service below.

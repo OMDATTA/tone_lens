@@ -45,6 +45,20 @@ function add(name, summary, request, example, keys) {
     },
   };
 }
+add('benchmarks', 'Inspect validation and test counts at 19 sarcasm cutoffs', null, null, [
+  'version',
+  'dataset',
+  'threshold',
+  'test',
+  'validation',
+]);
+add(
+  'explain',
+  'Measure score changes after removing contributing terms',
+  single,
+  { text: 'Amazing, another meeting that could have been an email.' },
+  ['domain', 'version', 'baseline', 'removals'],
+);
 add('health', 'Check model readiness', null, null, ['ready', 'version', 'models']);
 add('models', 'List labels, domains, thresholds and request limits', null, null, [
   'models',

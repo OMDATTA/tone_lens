@@ -6,6 +6,7 @@ import '../public/compare.mjs';
 import { analyze, infer, tokens } from '../public/engine.mjs';
 import Passages from './Passages.jsx';
 import { omit, wireExperiment } from '../public/experiment.mjs';
+import Thresholds from './Thresholds.jsx';
 import Navigation from './Navigation.jsx';
 import Reviews from './Reviews.jsx';
 import PairTest from './PairTest.jsx';
@@ -141,6 +142,7 @@ function WordNote({ models, text, domain, s }) {
   if (!cue) return <Note />;
   const after = infer(models[domain], omit(text, cue.term));
   if (!after.known) return <Note />;
+  const delta = 100 * (after.scores[s.idx] - s.scores[s.idx]);
   function inspect() {
     const button = Array.from(el('evidence').querySelectorAll('.term')).find(
       (b) => b.dataset.term === cue.term,
@@ -158,7 +160,14 @@ function WordNote({ models, text, domain, s }) {
   return (
     <button className="wordnote" onClick={inspect}>
       <span className="note-title">
-        {s.label} score <span>Test removal ↘</span>
+        <span className="effect">
+          {s.label} score{' '}
+          <b>
+            {delta > 0 ? '+' : ''}
+            {delta.toFixed(1)} pp
+          </b>
+        </span>
+        <span>Test removal ↘</span>
       </span>
       {[
         ['Original', s.scores[s.idx]],
@@ -247,15 +256,16 @@ function Prediction(props) {
         {!a.known
           ? 'Too few recognized terms to check for sarcasm.'
           : a.idx
-            ? 'Check the context before relying on this label. In testing, only 1 in 5 flagged posts was sarcastic.'
+            ? 'Check the context. Only 74 of 371 flagged test posts were labeled sarcastic.'
             : 'Below the review threshold. Context may still change the meaning.'}{' '}
-        <a href="#model-report">See limitations</a>
+        <a href="#model-report">Inspect the cutoff</a>
       </p>
       {createPortal(<Evidence {...props} s={s} a={a} />, el('evidence'))}
       {createPortal(<Breakdown {...props} />, el('insight'))}
     </>
   );
 }
+createRoot(el('threshold-study')).render(<Thresholds />);
 const reviews = createRoot(el('reviews'));
 createRoot(document.querySelector('nav')).render(<Navigation />);
 const root = createRoot(el('result'));

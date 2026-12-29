@@ -8,6 +8,19 @@
       name="description"
       content="Analyze English posts and reviews, inspect word contributions and compare six local text classifiers. Explore evaluation data and reproducible experiments."
     />
+    <meta name="author" content="Kunal Datta" />
+    <meta property="og:title" content="ToneLens · Sentiment and sarcasm" />
+    <meta property="og:type" content="website" />
+    <meta
+      property="og:description"
+      content="Remove one word, compare predictions and explore the trade-off between false alarms and missed sarcasm."
+    />
+    <meta property="og:image" content="https://tonelens-rkpq.vercel.app/preview.png" />
+    <meta
+      property="og:image:alt"
+      content="ToneLens comparing a meeting comment with and without the word amazing"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="mark.svg" />
     <script src="appearance.js"></script>
     <link rel="stylesheet" href="style.css" />
@@ -73,9 +86,9 @@
       <section id="analyzer">
         <div class="intro">
           <div>
-            <div class="eyebrow">English text analysis</div>
+            <div class="eyebrow">NLP &nbsp; / &nbsp; Kunal Datta</div>
             <h1>Sentiment &amp; sarcasm</h1>
-            <p>Which words carry the tone? Try a message, then take one word out.</p>
+            <p>See how a single word changes the reading of an English post or review.</p>
           </div>
           <aside id="margin-note" aria-label="Word removal preview"></aside>
         </div>
@@ -133,7 +146,7 @@
           <span>Report includes the original text and local predictions.</span
           ><button id="print">Print / save PDF</button><button id="save">Export JSON</button>
         </div>
-        <article class="remote">
+        <article class="remote" hidden>
           <div>
             <h2>Transformer comparison</h2>
             <p>
@@ -192,11 +205,9 @@
         <div class="intro">
           <div class="eyebrow">Model report</div>
           <h1>Evaluation &amp; methods</h1>
-          <p>
-            Test performance for the six browser classifiers. Choose a model to inspect its errors and
-            class-level performance.
-          </p>
+          <p>Explore the cost of a false alarm, then inspect the test results for each classifier.</p>
         </div>
+        <div id="threshold-study"></div>
         <div id="metrics"></div>
         <article id="compare"></article>
         <article id="paired"></article>

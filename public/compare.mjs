@@ -60,12 +60,12 @@ async function checkAvailability() {
     const response = await fetch('/api/compare', { signal: AbortSignal.timeout(6000) });
     const configured = response.ok && (await response.json()).configured === true;
     if (!configured) throw Error('offline');
+    button.closest('article').hidden = false;
     availability.textContent = 'Optional remote inference';
     button.disabled = false;
   } catch {
     button.hidden = true;
-    availability.innerHTML =
-      'Local mode · <a href="https://github.com/OMDATTA/tone_lens/blob/main/ToneLens_Transformers.ipynb">View the training notebook</a>';
+    availability.textContent = '';
   }
 }
 void checkAvailability();

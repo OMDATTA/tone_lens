@@ -4,7 +4,36 @@ import { analyze, infer } from '../public/engine.mjs';
 
 import { metrics, validMatrix, classes, thresholdReport } from './metrics.mjs';
 import { segment, readDocument, documentLimits } from '../public/document.mjs';
+import benchmarks from './thresholds.json' with { type: 'json' };
+import { omit } from '../public/experiment.mjs';
 let bundle;
+
+function explain(models, text, domain) {
+  const original = analyze(models, text, domain);
+  const terms = new Set([...original.sentiment.cues, ...original.sarcasm.cues].map((c) => c.term));
+  function result({ sentiment: s, sarcasm: a, reason }) {
+    return {
+      label: s.known ? s.label : null,
+      originalClassScore: s.known && original.sentiment.known ? s.scores[original.sentiment.idx] : null,
+      sarcasmScore: a.known ? a.scores[1] : null,
+      reason,
+    };
+  }
+  const baseline = result(original);
+  const removals = Array.from(terms, (term) => {
+    const after = result(analyze(models, omit(text, term), domain));
+    function delta(key) {
+      return after[key] === null || baseline[key] === null ? null : 100 * (after[key] - baseline[key]);
+    }
+    return {
+      term,
+      ...after,
+      sentimentChangePP: delta('originalClassScore'),
+      sarcasmChangePP: delta('sarcasmScore'),
+    };
+  });
+  return { baseline, removals };
+}
 
 function compare(rows) {
   return Object.fromEntries(
@@ -68,7 +97,7 @@ function classify(models, text, domain, explain) {
 }
 
 export function endpoint(route) {
-  const method = ['health', 'models'].includes(route) ? 'GET' : 'POST';
+  const method = ['health', 'models', 'benchmarks'].includes(route) ? 'GET' : 'POST';
   return async function handler(req, res) {
     res.setHeader('Cache-Control', 'no-store');
     const error = (status, message) => res.status(status).json({ error: message });
@@ -97,6 +126,10 @@ export function endpoint(route) {
       return error(405, 'Use ' + method);
     }
     try {
+      if (route === 'benchmarks') {
+        res.setHeader('Cache-Control', 'public, max-age=60, s-maxage=300');
+        return res.status(200).json(benchmarks);
+      }
       if (method === 'GET') {
         const { catalog, version } = load();
         return res
@@ -139,7 +172,7 @@ export function endpoint(route) {
           return error(400, 'Expected a nonempty 3 by 3 matrix of counts from 0 to 1000000');
         return res.status(200).json({ classes, ...metrics(body.matrix) });
       }
-      const batch = route !== 'analyze';
+      const batch = !['analyze', 'explain'].includes(route);
       const texts = batch ? body.texts : [body.text];
       if (!Array.isArray(texts) || !texts.length || texts.length > limits.rows)
         return error(400, 'Supply 1–100 texts');
@@ -187,6 +220,8 @@ export function endpoint(route) {
         }
         return res.status(200).json({ version, classes, reports });
       }
+      if (route === 'explain')
+        return res.status(200).json({ version, domain, ...explain(models, texts[0].trim(), domain) });
       const cache = new Map();
       const rows = texts.map((t) => {
         const text = t.trim();

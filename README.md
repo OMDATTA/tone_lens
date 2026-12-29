@@ -2,7 +2,9 @@
 
 [Live demo](https://tonelens-rkpq.vercel.app/) · [Evaluation](https://tonelens-rkpq.vercel.app/#model-report) · [Research notes](docs/RESEARCH.md) · [Run the experiments](docs/DEVELOPMENT.md)
 
-ToneLens is a browser-based tool for reviewing English posts and product or movie reviews. I built it to investigate two questions. How much does the training domain matter? When a message sounds positive, can a second model tell whether the writer meant it?
+I built ToneLens to study a recurring problem in feedback analysis. A customer can write “Amazing” and still be complaining. ToneLens scores sentiment and sarcasm separately, then lets a reviewer test which words changed the result.
+
+Six classifiers trained in Python run in the browser and through a Node.js API. On 14,209 food reviews, a specialist improved macro F1 from **0.474 to 0.624** over the social-post model. The sarcasm detector has a harder time. [Move its cutoff](https://tonelens-rkpq.vercel.app/#model-report) to see which errors a stricter rule trades away.
 
 ## Try changing one word
 
@@ -35,7 +37,14 @@ I tested the same reviews with a general social-post classifier and a classifier
 
 Both specialists performed better. For food reviews, the split also kept product IDs separate across training and test data.
 
-**Sarcasm remains the main limitation.** The classifier found 74 of 200 sarcastic posts and incorrectly flagged 297 other posts. That gives 19.9% precision and 37.0% recall. I changed the selection objective after seeing an earlier test result, so these numbers are exploratory. A fresh evaluation is needed before relying on the flags in a review workflow.
+**A higher cutoff reduced the review queue at a cost.** On the same 1,393 iSarcasmEval test posts, raising the cutoff from 50% to 70% reduced the queue by 276 posts. It also missed 54 more sarcastic posts.
+
+| Cutoff | Sent for review | Correct flags | False alarms | Missed sarcasm |
+|---|---:|---:|---:|---:|
+| 50% | 371 | 74 | 297 | 126 |
+| 70% | 95 | 20 | 75 | 180 |
+
+The default remains 50%. Precision was 19.9% and recall was 37.0%. I changed the selection objective after an earlier test run, so these results are exploratory. A fresh evaluation is needed before relying on these flags in a review workflow.
 
 [Inspect all six confusion matrices](https://tonelens-rkpq.vercel.app/#model-report) · [Read the paired rewrite analysis](docs/RESEARCH.md#paired-rewrites)
 
@@ -43,13 +52,13 @@ Both specialists performed better. For food reviews, the split also kept product
 
 - **[Passages](https://tonelens-rkpq.vercel.app/#passages)** reads up to 80 sentences locally. Select a numbered segment, filter for label changes, then export the sentence scores to CSV.
 - **[API guide](docs/API.md)** includes a Python example for the same task. Import the [OpenAPI description](https://tonelens-rkpq.vercel.app/openapi.json) into a client to try the endpoints.
+- **[Pair test](https://tonelens-rkpq.vercel.app/#pair-test)** scores two messages in one API call. Try adding “never” to a support review. Switch classifiers to see which labels moved, then download the score changes with the model version. Both messages go to Vercel when you click Compare pair.
+- **[Batch review](https://tonelens-rkpq.vercel.app/#batch-review)** accepts a [CSV with a text column](sample.csv) or pasted messages. Assign a sentiment label to each message and filter for disagreements. **Evaluate labels** sends only nine counts to calculate agreement, Cohen’s κ and class metrics. Export before changing the input or closing the tab.
+- **[Case study](https://tonelens-rkpq.vercel.app/#case-study)** compares hourly counts and sentiment shares for 93,665 English posts about the 2022 UK leadership transition. The sample describes posting activity and cannot establish public opinion.
 
 Use the arrow keys while a workspace button has focus to switch tabs. Home and End jump to the first and last workspace. Drafts, filters and review labels stay in memory while you switch.
 
 The sun, monitor and moon controls in the header select Day, System and Night. ToneLens follows your device by default and remembers manual changes in this browser. Turn on reduced motion in your operating system to skip transitions.
-- **[Pair test](https://tonelens-rkpq.vercel.app/#pair-test)** scores two messages in one API call. Try adding “never” to a support review. Switch classifiers to see which labels moved, then download the score changes with the model version. Both messages go to Vercel when you click Compare pair.
-- **[Batch review](https://tonelens-rkpq.vercel.app/#batch-review)** accepts a [CSV with a text column](sample.csv) or pasted messages. Assign a sentiment label to each message and filter for disagreements. **Evaluate labels** sends only nine counts to calculate agreement, Cohen’s κ and class metrics. Export before changing the input or closing the tab.
-- **[Case study](https://tonelens-rkpq.vercel.app/#case-study)** compares hourly counts and sentiment shares for 93,665 English posts about the 2022 UK leadership transition. The sample describes posting activity and cannot establish public opinion.
 
 ## Run locally
 

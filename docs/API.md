@@ -6,6 +6,8 @@ Run `npm ci && npm run dev` from the project root. Replace the local origin with
 |---|---|---|
 | GET | [/api/health](https://tonelens-rkpq.vercel.app/api/health) | Readiness after a sample prediction with every classifier, model count and version |
 | GET | [/api/models](https://tonelens-rkpq.vercel.app/api/models) | Labels, feature counts, thresholds, accepted domains and request limits |
+| GET | [/api/benchmarks](https://tonelens-rkpq.vercel.app/api/benchmarks) | Validation and test counts for the deployed sarcasm model at 19 thresholds |
+| POST | /api/explain | Changes in the original class score and sarcasm score after removing one term at a time |
 | POST | /api/analyze | Six predictions, review reason and up to five term contributions per classifier |
 | POST | /api/document | Sentence offsets, sentiment and sarcasm scores, review reasons and label changes |
 | POST | /api/batch | Predictions in request order, plus summary, unique message count, review reasons and sarcasm totals |
@@ -86,3 +88,16 @@ The sentiment score belongs to the top class. The sarcasm score always belongs t
 ## Browser integrations
 
 Server-side clients can use the public URLs directly. For an external browser app, the site operator can configure `TONELENS_ORIGINS` in Vercel with comma-separated exact origins including scheme and optional port, then redeploy. For example, `https://research.example,https://demo.example`. No wildcard or credentials are enabled. By default there are no external browser origins. This setting controls which third-party browser pages may read responses. It does not authenticate callers. The optional transformer proxy stays same-origin.
+
+## Word removal and reference data
+
+```sh
+curl http://localhost:8095/api/explain -H 'Content-Type: application/json' \
+  -d '{"domain":"sentiment","text":"Amazing, another meeting that could have been an email."}'
+
+curl http://localhost:8095/api/benchmarks
+```
+
+The explanation endpoint considers up to five word or phrase contributions from each of the sentiment and sarcasm models. It removes every non-overlapping match of each distinct term from the normalized text and reruns both classifiers. The response keeps the original sentiment class fixed for the score comparison, even if the new top label changes. Deltas are in percentage points. A missing score gives a null delta. The results describe model sensitivity, not a causal interpretation of the author’s intent.
+
+The benchmark endpoint publishes only aggregate counts and metrics for two iSarcasmEval English splits. Use `test.curve` and `validation.curve` separately. Each point includes the cutoff, tp, fp, tn, fn, precision, recall and F1. Undefined metrics are null. This reference response is cacheable for five minutes on the CDN. User-submitted inference results use no-store.

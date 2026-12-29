@@ -52,7 +52,7 @@ export async function initialize(display, review, ready) {
   }
   $('input').value = examples.Sarcasm;
   async function load(name) {
-    const r = await fetch(name + '.json');
+    const r = await fetch(name === 'models' ? MODEL_URL : name + '.json');
     if (!r.ok) throw Error(name);
     return r.json();
   }
@@ -69,7 +69,10 @@ export async function initialize(display, review, ready) {
     render();
   } catch (e) {
     $('status').textContent = 'Load failed';
-    $('result').textContent = 'Serve this folder over HTTP and check the three JSON files.';
+    const retry = document.createElement('button');
+    retry.textContent = 'Retry loading models';
+    retry.onclick = () => location.reload();
+    $('result').replaceChildren('The model files could not be loaded. ', retry);
     console.error(e);
   }
 }

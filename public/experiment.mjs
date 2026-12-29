@@ -7,7 +7,7 @@ export function omit(text, phrase) {
   const words = tokens(text),
     pattern = phrase.split(' '),
     kept = [];
-  for (let i = 0; i < words.length; ) {
+  for (let i = 0; i < words.length;) {
     if (pattern.every((word, j) => word === words[i + j])) i += pattern.length;
     else kept.push(words[i++]);
   }
@@ -89,6 +89,7 @@ export function wireExperiment(models, text, domain, sentiment, sarcasm) {
       }),
     );
     const payload = {
+      version: MODEL_RELEASE,
       created: new Date().toISOString(),
       text,
       domain,

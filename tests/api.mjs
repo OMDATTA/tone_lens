@@ -18,7 +18,10 @@ async function call(route, body, code = 200, method = body ? 'POST' : 'GET', mim
   };
   await handler({ method, body, headers: { 'content-type': mime } }, res);
   assert.equal(res.code, code);
-  assert.equal(res['Cache-Control'], 'no-store');
+  assert.equal(
+    res['Cache-Control'],
+    route === 'benchmarks' ? 'public, max-age=60, s-maxage=300' : 'no-store',
+  );
   return res.data;
 }
 const health = await call('health');
@@ -152,3 +155,21 @@ for (const [path, actions] of Object.entries(specification.paths)) {
   await call(path.split('/').pop(), action.requestBody?.content['application/json'].example);
 }
 console.log('Passage offsets, limits, origin policy and API examples passed');
+const evidence = await call('explain', { text });
+const changed = evidence.removals.find((r) => r.term === 'amazing');
+assert.equal(changed.label, 'Neutral');
+assert.equal(changed.sentimentChangePP.toFixed(1), '-76.8');
+assert.equal((await call('explain', { text: '@USER' })).removals.length, 0);
+assert.equal((await call('explain', { text: 'great' })).removals[0].sentimentChangePP, null);
+const study = await call('benchmarks');
+assert.equal(study.version, health.version);
+for (const split of [study.validation, study.test]) {
+  assert.equal(split.curve.length, 19);
+  let previous = split.size;
+  for (const row of split.curve) {
+    assert.equal(row.tp + row.tn + row.fp + row.fn, split.size);
+    assert.ok(row.tp + row.fp <= previous);
+    previous = row.tp + row.fp;
+  }
+}
+console.log('Term sensitivity and reference cutoff counts passed');

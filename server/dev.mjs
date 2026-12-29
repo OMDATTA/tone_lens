@@ -11,6 +11,8 @@ for (const route of [
   'pair',
   'evaluate',
   'document',
+  'benchmarks',
+  'explain',
 ]) {
   handlers.set('/api/' + route, (await import('../api/' + route + '.js')).default);
 }

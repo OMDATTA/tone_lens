@@ -16,6 +16,10 @@ with sync_playwright() as p:
         page.emulate_media(reduced_motion='reduce')
         page.evaluate('document.fonts.ready')
         block = page.locator('#evidence').bounding_box()
+        page.set_viewport_size({'width':1260,'height':920})
+        preview_height=int(page.locator('#evidence').bounding_box()['y'])
+        page.screenshot(path='public/preview.png',clip={'x':0,'y':0,'width':1260,'height':preview_height})
+        page.set_viewport_size({'width':1400,'height':1140})
         page.screenshot(path='docs/preview.png',clip={'x':0,'y':0,'width':1400,'height':int(block['y']+block['height'])})
     page.emulate_media(color_scheme='dark',reduced_motion='reduce')
     def theme(name):
@@ -76,6 +80,15 @@ with sync_playwright() as p:
     page.select_option('#domain','food')
     assert page.locator('#insight .cards div').count()==5
     page.get_by_role('button',name='Model report').click()
+    assert '74 of 371' in page.inner_text('.finding')
+    page.locator('#cutoff').press('End')
+    assert 'No posts were flagged' in page.inner_text('.finding')
+    page.get_by_text('Reset cutoff',exact=True).click()
+    page.select_option('[aria-label="Sarcasm evaluation split"]','validation')
+    assert '64 of 177' in page.inner_text('.finding')
+    with page.expect_download() as curve:
+        page.get_by_text('Export curve',exact=True).click()
+    assert len(curve.value.path().read_text().splitlines())==20
     for task,size in [('sentiment',3),('food',3),('film',3),('emotion',6),('mood',13),('sarcasm',2)]:
         page.select_option('#task',task)
         assert page.locator('#matrix td').count()==size*size
@@ -179,7 +192,7 @@ with sync_playwright() as p:
     page.wait_for_selector('#scan:enabled')
     assert page.input_value('#batch')==''
     page.get_by_role('button',name='Analyzer').click()
-    page.wait_for_selector('#availability a')
+    assert not page.is_visible('.remote')
     assert not page.is_visible('#remote')
     assert not errors,errors
     browser.close()
