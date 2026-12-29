@@ -1,5 +1,5 @@
 # ToneLens
-**Six browser-based NLP models for English posts, movie reviews and food reviews**
+**Six local NLP models with optional BERTweet and RoBERTa comparison**
 
 A positive sentence can still be a complaint. ToneLens shows a sentiment distribution alongside a separate sarcasm flag. A reviewer can inspect the words behind each score or export a batch for closer reading.
 
@@ -38,11 +38,19 @@ Specialists use balanced logistic regression and word TF-IDF. Split after removi
 1. From the repository root run `python -m http.server 8095 --directory public` and open http://localhost:8095. Opening the HTML directly will block local JSON loading.
 2. Analyze “Amazing, another meeting that could have been an email.” Compare it with “The train arrives at noon.” Change the wording to explore sensitivity.
 3. Open Batch review, upload [sample.csv](sample.csv), analyze and export. Input must contain a text column. Line breaks in CSV fields become spaces. Text starting with formula characters gets an apostrophe in the export.
-4. Open Model report for confusion matrices and a downloadable, machine-readable report. All inference runs locally after downloading the static files. No database, accounts or API keys.
+4. Open Model report for confusion matrices and a downloadable, machine-readable report. The default analyzer and CSV processing run locally without credentials. Only the explicit transformer comparison sends text to the server.
 
 ## Deploy on Vercel
 
-Extract the archive. Commit the contents including the hidden workflow folder to a GitHub repository such as `tonelens-nlp`. Import the repository in Vercel. Choose the root containing vercel.json, preset **Other**, leave the build command empty and set output to **public**. No Python runtime or environment variables are required. After deployment, confirm Models ready, try an example and export the sample CSV. Add your live URL to GitHub About and your résumé after verification.
+Import this repository in Vercel. Select Other, keep the repository root, use the public output directory and leave the build command empty. The local models work immediately. The transformer comparison needs the separate service below.
+
+## Optional transformer comparison
+
+1. Accept the [BERTweet access agreement](https://huggingface.co/vinai/bertweet-base) and give a fresh Colab GPU runtime access to a read-only HF_TOKEN secret. Run [ToneLens_Transformers.ipynb](ToneLens_Transformers.ipynb). It fine-tunes RoBERTa on iSarcasmEval and BERTweet on TweetEval, validates the sarcasm threshold and reports test metrics. No transformer performance is claimed until training finishes.
+2. Extract the generated service ZIP. Upload its contents to a private Hugging Face Docker Space with the Dockerfile and models folder at the root. Keep checkpoints, private data and tokens out of the web repository.
+3. In Vercel set TONELENS_API to the direct HTTPS Space origin ending in .hf.space, without /predict. Add HF_TOKEN as a separate server-side secret with read access only to the private Space. Redeploy. Protect the deployment and configure request limits before exposing a public inference route. The Space is private but the proxy can be called by site visitors.
+4. Select Social posts and try a non-sensitive example. Run BERTweet + RoBERTa sends just that message through the Vercel function to the Space. Only the first 128 tokens are processed. The comparison leaves local predictions intact. Browser explanations and model reports apply to the local classifiers. If the service is asleep, wake it and retry. A static file server alone does not run the function.
+5. Run `node tests/proxy.mjs` to test the Vercel handler against a simulated upstream. Verify the live integration after configuring the Space.
 
 ## Reproduce the experiment
 
@@ -57,7 +65,7 @@ node tests/parity.mjs
 node tests/csv.mjs
 ```
 
-For browser tests install Playwright with `python -m pip install playwright` and `python -m playwright install chromium`. Start the local server above in another terminal and run `python tests/browser.py`. The GitHub workflow runs parity, CSV and browser tests. It does not retrain the models. Source URLs and SHA-256 fingerprints are in [report.json](public/report.json). Upstream files and Colab package versions can change. Compare hashes before comparing metrics.
+For browser tests install Playwright with `python -m pip install playwright` and `python -m playwright install chromium`. Start the local server above in another terminal and run `python tests/browser.py`. These checks do not retrain the models. Source URLs and SHA-256 fingerprints are in [report.json](public/report.json). Upstream files and Colab package versions can change. Compare hashes before comparing metrics.
 
 ## Original social sentiment and sarcasm experiment
 

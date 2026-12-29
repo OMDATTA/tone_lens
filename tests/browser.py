@@ -11,7 +11,26 @@ with sync_playwright() as p:
     page.wait_for_selector('#run:enabled',timeout=8000)
     assert 'Possible sarcasm' in page.inner_text('#result')
     Path('docs').mkdir(exist_ok=True)
-    page.screenshot(path='docs/preview.png',full_page=True)
+    if os.getenv("UPDATE_PREVIEW"):
+        page.screenshot(path='docs/preview.png',full_page=True)
+    requests=[]
+    def compare(route):
+        requests.append(route.request.post_data_json)
+        route.fulfill(json={'sentiment':{'label':'Positive','scores':[.1,.2,.7]},
+                            'sarcasm':{'label':'Sarcastic','scores':[.2,.8],'threshold':.6}})
+    page.route('**/api/compare',compare)
+    page.click('#run')
+    assert not requests
+    page.click('#remote')
+    page.wait_for_selector('#comparison:has-text("BERTweet")')
+    assert requests==[{'text':page.input_value('#input')}]
+    page.fill('#input','A different message')
+    assert not page.inner_text('#comparison')
+    page.unroute('**/api/compare')
+    page.route('**/api/compare',lambda route:route.fulfill(status=503))
+    page.click('#remote')
+    page.wait_for_selector('#comparison:has-text("not configured")')
+    assert page.is_enabled('#run')
     page.click('#examples button:text("Film")')
     assert 'Movie word average' in page.inner_text('#insight')
     page.select_option('#domain','food')

@@ -4,3 +4,8 @@ __pycache__/
 .ipynb_checkpoints/
 .vercel/
 .env*
+
+# Private transformer checkpoints and exports
+ToneLens_service/
+ToneLens_service.zip
+*.safetensors

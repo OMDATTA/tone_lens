@@ -8,3 +8,7 @@ training/
 tests/
 docs/
 *.ipynb
+
+ToneLens_service/
+ToneLens_service.zip
+*.safetensors

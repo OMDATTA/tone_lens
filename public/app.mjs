@@ -4,7 +4,7 @@ const $=id=>document.getElementById(id);
 let models,domains,results=[];
 const pct=x=>(100*x).toFixed(1)+'%';
 const pages=document.querySelectorAll('section'),tabs=document.querySelectorAll('nav button');
-tabs.forEach((b,i)=>b.onclick=()=>{$('domain').value=({Food:'food',Film:'film'})[name]||'sentiment';
+tabs.forEach((b,i)=>b.onclick=()=>{
   pages.forEach((p,j)=>p.hidden=i!==j);
   tabs.forEach(t=>t.classList.toggle('active',t===b));
 });
